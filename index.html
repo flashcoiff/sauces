@@ -83,6 +83,8 @@ button,.go{font:600 17px/1.2 Gabarito,"Trebuchet MS",sans-serif;min-height:48px;
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const V=3;
+const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Sauces africaines maison',sauces:[]},q=[],sel=[],pay='cash';
 const pic=s=>/^photos\/[\w-]+\.jpg$/.test(s.photo||'')?s.photo:'';
 const ok=v=>typeof v==='number'&&v>=0;
@@ -117,6 +119,7 @@ $('list').onclick=e=>{const b=e.target.closest('[data-d]');if(b){const i=+b.data
 $('opts').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;const i=+o.dataset.o;if(!sel.includes(i)){sel.unshift(i);q[i]=1}else q[i]=Math.min(99,q[i]+1);$('pick').open=false;list();$('ps').focus({preventScroll:true})};
 document.querySelectorAll('[name=p]').forEach(r=>r.onchange=()=>{pay=r.value;list()});
 $('nom').oninput=$('msg').oninput=sum;
-(async()=>{try{const a=await fetch('menu.json',{cache:'no-cache'});if(!a.ok)throw 0;M=await a.json();q=M.sauces.map(()=>0);sq();const u=new URLSearchParams(location.search),c=u.get('c');c?recap(c,u.get('p')):list()}catch{$('t').textContent=M.titre;$('err').hidden=false;$('err').textContent='Le menu ne s’affiche pas. Vérifiez votre connexion, puis rechargez la page.'}})();
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||sel.length)return;try{const m=await(await fetch('menu.json',{cache:'no-cache'})).json();if(neuf(m)||sel.length||new URLSearchParams(location.search).has('c'))return;M=m;q=M.sauces.map(()=>0);sq();list()}catch{}});
+(async()=>{try{const a=await fetch('menu.json',{cache:'no-cache'});if(!a.ok)throw 0;const m=await a.json();if(neuf(m))return;M=m;q=M.sauces.map(()=>0);sq();const u=new URLSearchParams(location.search),c=u.get('c');c?recap(c,u.get('p')):list()}catch{$('t').textContent=M.titre;$('err').hidden=false;$('err').textContent='Le menu ne s’affiche pas. Vérifiez votre connexion, puis rechargez la page.'}})();
 }
 </script></body></html>
