@@ -52,6 +52,7 @@ button,.go{font:600 17px/1.2 Gabarito,"Trebuchet MS",sans-serif;min-height:48px;
 .f{display:block;margin-top:12px;font-weight:600}
 .f input,.f textarea{display:block;width:100%;margin-top:4px;font-family:inherit;font-size:16px;line-height:1.4;padding:12px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .note{background:#ffd65c;color:#2b2100;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.mode{font-size:19px;text-align:right}
 .nb{font-size:22px;font-weight:800;margin:6px 0 4px}
 .bar{position:fixed;inset:auto 0 0;background:var(--top);color:#fff;padding:12px 16px}
 .bar>div{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -96,9 +97,12 @@ $('pl').textContent=sel.length?'Ajouter une autre sauce':'Sélectionnez votre sa
 $('ps').textContent=sel.length?'Choisir une autre sauce':'Appuyez pour voir les sauces';
 $('opts').innerHTML=on.map(i=>{const s=M.sauces[i];return `<button type="button" id="o${i}" data-o="${i}">${pic(s)?`<img src="${esc(pic(s))}" alt="" loading="lazy">`:bowl(i)}<span><b>${esc(s.nom)}</b><span>${fm(s.cash)} cash, ${fm(s.square)} Square</span></span></button>`}).join('');
 $('list').innerHTML=sel.length?sel.map(i=>{const s=M.sauces[i];return `<article>${pic(s)?`<img src="${esc(pic(s))}" alt="" loading="lazy">`:bowl(i)}<h2>${esc(s.nom)}</h2>${s.format?`<p class="fmt">${esc(s.format)}</p>`:''}<div class="prices"><span><b>${fm(s.cash)}</b>cash</span><span><b>${fm(s.square)}</b>Square</span></div><div class="qty"><button type="button" id="m${i}" data-i="${i}" data-d="-1" aria-label="Enlever ${esc(s.nom)}">−</button><output id="q${i}"></output><button type="button" class="plus" id="a${i}" data-i="${i}" data-d="1" aria-label="Ajouter ${esc(s.nom)}">+</button></div></article>`}).join(''):'';sum()};
-const recap=c=>{document.title='Commande en images';$('t').textContent='Commande en images';$('sub').textContent='Les sauces choisies par le client.';$('bar').hidden=true;
-const L=c.split('_').map(x=>/^([a-z0-9]+)-(\d{1,2})$/.exec(x)).filter(Boolean);
-$('c').innerHTML='<div id="list">'+L.map(([,id,n])=>{const i=M.sauces.findIndex(s=>s.id===id),s=M.sauces[i];return s?`<article>${pic(s)?`<img src="${esc(pic(s))}" alt="">`:bowl(i)}<h2>${esc(s.nom)}</h2><p class="nb">Quantité : ${+n}</p></article>`:`<article><h2>Cette sauce n’est plus au menu</h2><p class="nb">Quantité : ${+n}</p></article>`}).join('')+'</div>'};
+const recap=(c,p)=>{document.title='Commande en images';$('t').textContent='Commande en images';$('sub').textContent='Les sauces choisies par le client.';
+p=p==='square'?'square':'cash';const L=c.split('_').map(x=>/^([a-z0-9]+)-(\d{1,2})(?:-(\d+(?:\.\d{1,2})?))?$/.exec(x)).filter(Boolean);let C=0,N=0,unk=false;
+$('c').innerHTML='<div id="list">'+L.map(([,id,n,u])=>{const i=M.sauces.findIndex(s=>s.id===id),s=M.sauces[i],v=u!==undefined?+u:s?.[p];n=+n;N+=n;if(ok(v))C+=Math.round(v*100)*n;else unk=true;
+return `<article>${!s?'':pic(s)?`<img src="${esc(pic(s))}" alt="">`:bowl(i)}<h2>${s?esc(s.nom):'Sauce retirée du menu'}</h2><p class="nb">${ok(v)?`${n} x ${fm(v)} = ${fm(Math.round(v*100)*n/100)}`:`Quantité : ${n}, prix à confirmer`}</p></article>`}).join('')+'</div>';
+$('n').textContent=`${N} article${N>1?'s':''}`;$('tot').textContent='Total : '+(unk?'à confirmer':fm(C/100));
+const b=document.createElement('strong');b.className='mode';b.textContent=p==='cash'?'Paiement cash':'Paiement Square';$('go').replaceWith(b)};
 const sum=()=>{let n=0,c=0,unk=false,L=[];
  M.sauces.forEach((s,i)=>{if(!$('q'+i))return;$('q'+i).textContent=q[i];if(!q[i])return;const p=s[pay];n+=q[i];if(ok(p))c+=Math.round(p*100)*q[i];else unk=true;L.push(`• ${q[i]} x ${s.nom} : ${ok(p)?fm(Math.round(p*100)*q[i]/100):'prix à confirmer'}`)});
  const T=unk?'À confirmer':fm(c/100),P=pay==='cash'?'cash':'Square';
@@ -108,11 +112,11 @@ const sum=()=>{let n=0,c=0,unk=false,L=[];
  const a=$('go');a.setAttribute('aria-disabled',!n);
  if(!n){a.removeAttribute('href');return}
  const nom=$('nom').value.trim(),m=$('msg').value.trim();
- a.href='https://wa.me/'+tel()+'?text='+encodeURIComponent(['Bonjour ! Je voudrais commander :',...L,'',`Total : ${T}`,`Paiement : ${P}`,'','Voir la commande en images :',location.origin+location.pathname.replace(/[^/]*$/,'')+'?c='+M.sauces.map((s,i)=>q[i]&&s.id?s.id+'-'+q[i]:'').filter(Boolean).join('_'),pay==='square'&&link?link:null,nom?`Nom : ${nom}`:null,m?`Message : ${m}`:null].filter(x=>x!==null).join('\n'))};
+ a.href='https://wa.me/'+tel()+'?text='+encodeURIComponent(['Bonjour ! Je voudrais commander :',...L,'',`Total : ${T}`,`Paiement : ${P}`,'',location.origin+location.pathname.replace(/[^/]*$/,'')+'?c='+M.sauces.map((s,i)=>q[i]&&s.id?s.id+'-'+q[i]+(ok(s[pay])?'-'+s[pay]:''):'').filter(Boolean).join('_')+'&p='+pay,pay==='square'&&link?link:null,nom?`Nom : ${nom}`:null,m?`Message : ${m}`:null].filter(x=>x!==null).join('\n'))};
 $('list').onclick=e=>{const b=e.target.closest('[data-d]');if(b){const i=+b.dataset.i;q[i]=Math.max(0,Math.min(99,q[i]+ +b.dataset.d));if(q[i])sum();else{sel=sel.filter(x=>x!==i);list()}}};
 $('opts').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;const i=+o.dataset.o;if(!sel.includes(i)){sel.unshift(i);q[i]=1}else q[i]=Math.min(99,q[i]+1);$('pick').open=false;list();$('ps').focus({preventScroll:true})};
 document.querySelectorAll('[name=p]').forEach(r=>r.onchange=()=>{pay=r.value;list()});
 $('nom').oninput=$('msg').oninput=sum;
-(async()=>{try{const a=await fetch('menu.json',{cache:'no-cache'});if(!a.ok)throw 0;M=await a.json();q=M.sauces.map(()=>0);sq();const c=new URLSearchParams(location.search).get('c');c?recap(c):list()}catch{$('t').textContent=M.titre;$('err').hidden=false;$('err').textContent='Le menu ne s’affiche pas. Vérifiez votre connexion, puis rechargez la page.'}})();
+(async()=>{try{const a=await fetch('menu.json',{cache:'no-cache'});if(!a.ok)throw 0;M=await a.json();q=M.sauces.map(()=>0);sq();const u=new URLSearchParams(location.search),c=u.get('c');c?recap(c,u.get('p')):list()}catch{$('t').textContent=M.titre;$('err').hidden=false;$('err').textContent='Le menu ne s’affiche pas. Vérifiez votre connexion, puis rechargez la page.'}})();
 }
 </script></body></html>
