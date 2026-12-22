@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Administration des sauces</title>
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1f14);--ink:light-dark(#14291b,#f1f7ec);--soft:light-dark(#4c6152,#b3c6b5);--card:light-dark(#eaf3dc,#183322);--line:light-dark(#7d9482,#6f8a76);--top:#17502d;--hot:#d8401b;--wa:#0b7a3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
+header{background:var(--top);color:#fff;padding:28px 16px 92px}
+header>*,main,.bar>div{max-width:820px;margin-inline:auto}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin-block:0 8px;font-weight:800;text-wrap:balance}
+header p{margin-block:0}
+main{padding:0 16px 170px;margin-top:-68px}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+article{background:var(--card);border-radius:24px;padding:16px;text-align:center}
+article svg{width:min(100%,230px);display:block;margin:auto}
+h2{font-size:24px;line-height:1.15;margin:8px 0 2px}
+h3{font-size:20px;margin:28px 0 10px}
+.fmt,.hint{color:var(--soft);font-size:15px;margin:0}
+.pick{background:var(--card);border-radius:24px;padding:18px 16px;margin-bottom:16px}.pick h2{font-size:22px;margin:0 0 8px}
+summary{list-style:none;cursor:pointer;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;font-size:18px;font-weight:600;border:2px solid var(--hot);border-radius:14px;background:var(--bg)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:11px;height:11px;flex:none;border:solid var(--hot);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}
+details[open] summary::after{transform:translateY(3px) rotate(225deg)}
+#opts{display:grid;gap:8px;margin-top:10px}
+#opts button{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);padding:8px 12px 8px 8px;border:2px solid transparent}
+#opts button:hover{border-color:var(--hot)}
+#opts svg,#opts img{width:104px;height:80px;object-fit:cover;border-radius:10px;display:block}
+#opts b{display:block;font-size:19px;line-height:1.2}#opts span span{font-size:15px;font-weight:400;color:var(--soft)}
+.prices{display:flex;justify-content:center;gap:24px;margin:8px 0 12px}
+.prices span{font-size:15px;color:var(--soft)}.prices b{display:block;font-size:25px;line-height:1.1;color:var(--ink)}
+.qty{display:flex;justify-content:center;align-items:center;gap:14px}
+.qty output{font-size:28px;font-weight:800;min-width:44px}
+button,.go{font:600 17px/1.2 Gabarito,"Trebuchet MS",sans-serif;min-height:48px;border-radius:14px;border:0;cursor:pointer;padding:10px 18px;background:var(--top);color:#fff}
+.qty button{width:52px;height:52px;padding:0;font-size:28px;border-radius:50%}
+.qty button:disabled{opacity:.35;cursor:default}
+.plus{background:var(--hot)!important}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;padding:0;margin:0}
+.pay label{border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}
+.pay label:has(:checked){border-color:var(--hot);background:var(--card)}
+.pay input,.chk input{width:22px;height:22px;accent-color:var(--hot);flex:none}
+.f{display:block;margin-top:12px;font-weight:600}
+.f input,.f textarea{display:block;width:100%;margin-top:4px;font-family:inherit;font-size:16px;line-height:1.4;padding:12px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.note{background:#ffd65c;color:#2b2100;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.bar{position:fixed;inset:auto 0 0;background:var(--top);color:#fff;padding:12px 16px}
+.bar>div{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.bar span{white-space:nowrap}.go{flex:0 1 auto}article img{width:100%;height:200px;object-fit:cover;border-radius:14px;display:block}.ed img{width:120px;height:90px;object-fit:cover;border-radius:10px;display:block;margin-top:8px}.bar b{display:block;font-size:28px;line-height:1.1}.bar span{font-size:15px}
+.go{background:#fff;color:#0d4a28;text-decoration:none;display:flex;align-items:center;text-align:center;font-size:18px;font-weight:800}
+.go[aria-disabled=true]{opacity:.6}
+.ed{background:var(--card);border-radius:18px;padding:14px;margin-top:14px}
+.chk{display:flex;gap:10px;align-items:center;margin:14px 0;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.del{background:#a52a12}
+#g{padding-top:92px}#g h2{font-size:28px}#out{min-height:180px;font:14px/1.4 monospace}
+
+header{padding-bottom:28px}main{margin-top:0;padding-top:20px}.ed h2{font-size:21px;margin:0}
+.bar .go{border:0;flex:none}.light{background:transparent;color:var(--ink);border:2px solid var(--line)}
+</style></head><body>
+<header><h1>Administration</h1><p>Prix, photos et sauces de la page de commande.</p></header>
+<main id="login" hidden>
+ <form id="lf"><label class="f">Clé d’accès GitHub<input type="password" id="key" autocomplete="off" required></label>
+ <p class="hint" style="margin-top:8px">La clé reste sur cet appareil. Sans elle, personne ne peut rien changer.</p>
+ <div class="row"><button>Entrer</button></div></form><p id="le" class="hint" role="alert" style="margin-top:12px"></p>
+</main>
+<main id="ed" hidden>
+ <div id="form"></div>
+ <div class="row"><button type="button" id="add">Ajouter une sauce</button><button type="button" id="out" class="light">Se déconnecter</button></div>
+</main>
+<div class="bar" id="bar" hidden><div><p style="margin:0" id="st" role="status">Aucun changement</p><button type="button" class="go" id="save" disabled>Enregistrer</button></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const API='https://api.github.com/repos/flashcoiff/sauces/contents/',K='sauces-cle';
+let key='',M,sha,neuf=new Map(),sale=false;
+const get=()=>{try{return localStorage.getItem(K)||''}catch{return''}};
+const put=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch{}};
+const b64=t=>{const b=new TextEncoder().encode(t);let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s)};
+const un64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const call=async(p,o={})=>{const r=await fetch(API+p,{cache:'no-store',...o,headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json'}});if(!r.ok)throw Object.assign(new Error,{code:r.status});return r.json()};
+const why=e=>e.code===401?'Cette clé n’est pas valide ou elle est expirée.':e.code===403||e.code===404?'Cette clé n’a pas le droit de modifier le dépôt « sauces ».':e.code===409||e.code===422?'Le menu a été changé ailleurs. Rechargez la page, puis refaites vos changements.':'Pas de réponse. Vérifiez la connexion et réessayez.';
+const src=s=>neuf.get(s)||(/^photos\/[\w-]+\.jpg$/.test(s.photo||'')?s.photo:'');
+const inp=(id,l,v,x='')=>`<label class="f">${l}<input id="${id}" value="${esc(v)}" ${x}></label>`;
+const fm=v=>typeof v==='number'?new Intl.NumberFormat('fr-CA',{style:'currency',currency:'CAD',minimumFractionDigits:v%1?2:0}).format(v):'à confirmer';
+const hints=()=>M.sauces.forEach((s,i)=>{$('h-'+i).textContent='Avec Square : '+fm(typeof s.cash==='number'?s.cash+(M.supplementSquare||0):null)});
+const form=()=>{$('form').innerHTML=inp('e-titre','Titre de la page',M.titre)+inp('e-whatsapp','Numéro WhatsApp qui reçoit les commandes',M.whatsapp,'inputmode="tel"')+inp('e-supplementSquare','Supplément Square par sauce ($)',M.supplementSquare??0,'inputmode="decimal"')+inp('e-lienSquare','Lien de paiement Square (facultatif)',M.lienSquare,'inputmode="url" placeholder="https://"')+M.sauces.map((s,i)=>`<div class="ed">${inp(`s-${i}-nom`,'Sauce',s.nom)}${inp(`s-${i}-cash`,'Prix cash ($)',s.cash,'inputmode="decimal"')}<p class="hint" id="h-${i}" style="margin-top:6px"></p>${inp(`s-${i}-format`,'Format (facultatif)',s.format,'placeholder="Ex. : plat de 1 litre"')}${src(s)?`<img src="${esc(src(s))}" alt="Photo actuelle">`:'<p class="hint" style="margin-top:12px">Pas de photo : la page montre un dessin.</p>'}<label class="f">${src(s)?'Changer la photo':'Ajouter une photo'}<input type="file" accept="image/*" id="s-${i}-photo"></label><label class="chk"><input type="checkbox" id="s-${i}-dispo" ${s.dispo===false?'':'checked'}>Disponible (visible pour les clients)</label><div class="row">${src(s)?`<button type="button" class="light" data-nophoto="${i}">Retirer la photo</button>`:''}<button type="button" class="del" data-del="${i}">Retirer cette sauce</button></div></div>`).join('');hints()};
+const mark=()=>{sale=true;$('save').disabled=false;$('st').textContent='Changements non enregistrés'};
+const enter=async()=>{const f=await call('menu.json');M=JSON.parse(un64(f.content));sha=f.sha;put(key);$('login').hidden=true;$('ed').hidden=$('bar').hidden=false;form()};
+const login=t=>{$('login').hidden=false;$('le').textContent=t||''};
+$('lf').onsubmit=async e=>{e.preventDefault();key=$('key').value.trim();$('le').textContent='Vérification…';try{await enter();$('key').value=''}catch(x){login(why(x))}};
+$('form').oninput=e=>{if(e.target.type==='file')return;const k=e.target.id.split('-'),v=e.target.value,num=()=>{const n=parseFloat(v.replace(',','.').replace(/[^\d.]/g,''));return isNaN(n)?null:Math.round(n*100)/100};
+ if(k[0]==='e')M[k[1]]=k[1]==='supplementSquare'?num()??0:v.trim();else{const s=M.sauces[k[1]];if(k[2]==='dispo')s.dispo=e.target.checked;else s[k[2]]=k[2]==='cash'?num():v}hints();mark()};
+$('form').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const s=M.sauces[e.target.id.split('-')[1]];try{const b=await createImageBitmap(f),z=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*z;c.height=b.height*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);neuf.set(s,c.toDataURL('image/jpeg',.8));form();mark()}catch{$('st').textContent='Cette image ne s’ouvre pas. Essayez une photo JPG ou PNG.'}};
+$('form').onclick=e=>{const d=e.target.dataset;if(d.del!==undefined){neuf.delete(M.sauces[d.del]);M.sauces.splice(d.del,1);form();mark()}else if(d.nophoto!==undefined){const s=M.sauces[d.nophoto];neuf.delete(s);delete s.photo;form();mark()}};
+$('add').onclick=()=>{M.sauces.push({nom:'Nouvelle sauce',format:'',cash:null,dispo:true});form();mark();$(`s-${M.sauces.length-1}-nom`).select()};
+$('out').onclick=()=>{put('');sale=false;location.reload()};
+$('save').onclick=async()=>{$('save').disabled=true;$('st').textContent='Enregistrement…';$('ed').inert=true;try{
+ for(const s of M.sauces){const d=neuf.get(s);if(!d||s.envoi===d)continue;const n='photos/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.jpg';await call(n,{method:'PUT',body:JSON.stringify({message:'Photo : '+s.nom,content:d.split(',')[1]})});s.photo=n;Object.defineProperty(s,'envoi',{value:d,enumerable:false,configurable:true})}
+ const r=await call('menu.json',{method:'PUT',body:JSON.stringify({message:'Menu mis à jour',content:b64(JSON.stringify(M,null,2)+'\n'),sha})});sha=r.content.sha;sale=false;$('st').textContent='Enregistré. Visible pour les clients d’ici quelques minutes.'}catch(x){$('save').disabled=false;$('st').textContent=why(x)}$('ed').inert=false};
+addEventListener('beforeunload',e=>{if(sale)e.preventDefault()});
+key=get();if(key)enter().catch(x=>login(why(x)));else login();
+}
+</script></body></html>

@@ -1,0 +1,44 @@
+{
+  "titre": "Sauces africaines maison",
+  "whatsapp": "+1 418 550 3449",
+  "lienSquare": "",
+  "supplementSquare": 2,
+  "sauces": [
+    {
+      "nom": "Feuilles de manioc",
+      "format": "",
+      "cash": 20,
+      "dispo": true
+    },
+    {
+      "nom": "Feuilles de patate",
+      "format": "",
+      "cash": 20,
+      "dispo": true
+    },
+    {
+      "nom": "Sauce soupe viande",
+      "format": "",
+      "cash": 20,
+      "dispo": true
+    },
+    {
+      "nom": "Sauce soupe poulet",
+      "format": "",
+      "cash": 20,
+      "dispo": true
+    },
+    {
+      "nom": "Sauce arachide avec viande",
+      "format": "",
+      "cash": 20,
+      "dispo": true
+    },
+    {
+      "nom": "Sauce gombo",
+      "format": "",
+      "cash": 20,
+      "dispo": true
+    }
+  ]
+}
