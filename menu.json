@@ -8,37 +8,43 @@
       "nom": "Feuilles de manioc",
       "format": "",
       "cash": 20,
-      "dispo": true
+      "dispo": true,
+      "id": "manioc"
     },
     {
       "nom": "Feuilles de patate",
       "format": "",
       "cash": 20,
-      "dispo": true
+      "dispo": true,
+      "id": "patate"
     },
     {
       "nom": "Sauce soupe viande",
       "format": "",
       "cash": 20,
-      "dispo": true
+      "dispo": true,
+      "id": "viande"
     },
     {
       "nom": "Sauce soupe poulet",
       "format": "",
       "cash": 20,
-      "dispo": true
+      "dispo": true,
+      "id": "poulet"
     },
     {
       "nom": "Sauce arachide avec viande",
       "format": "",
       "cash": 20,
-      "dispo": true
+      "dispo": true,
+      "id": "arachide"
     },
     {
       "nom": "Sauce gombo",
       "format": "",
       "cash": 20,
-      "dispo": true
+      "dispo": true,
+      "id": "gombo"
     }
   ]
 }
