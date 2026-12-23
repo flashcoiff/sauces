@@ -5,28 +5,30 @@
   "supplementSquare": 2,
   "sauces": [
     {
-      "nom": "Feuilles de manioc",
+      "nom": "Sauce feuille de manioc",
       "format": "",
       "cash": 20,
       "dispo": true,
       "id": "manioc"
     },
     {
-      "nom": "Feuilles de patate",
+      "nom": "Sauce feuille de patate avec viande",
       "format": "",
       "cash": 20,
       "dispo": true,
-      "id": "patate"
+      "id": "patate",
+      "photo": "photos/patate.jpg"
     },
     {
-      "nom": "Sauce soupe viande",
+      "nom": "Soupe à la viande",
       "format": "",
       "cash": 20,
       "dispo": true,
-      "id": "viande"
+      "id": "viande",
+      "photo": "photos/viande.jpg"
     },
     {
-      "nom": "Sauce soupe poulet",
+      "nom": "Soupe au poulet",
       "format": "",
       "cash": 20,
       "dispo": true,
@@ -37,14 +39,24 @@
       "format": "",
       "cash": 20,
       "dispo": true,
-      "id": "arachide"
+      "id": "arachide",
+      "photo": "photos/arachide.jpg"
     },
     {
       "nom": "Sauce gombo",
       "format": "",
       "cash": 20,
       "dispo": true,
-      "id": "gombo"
+      "id": "gombo",
+      "photo": "photos/gombo.jpg"
+    },
+    {
+      "nom": "Tô avec viande",
+      "format": "",
+      "cash": 20,
+      "dispo": true,
+      "id": "to",
+      "photo": "photos/to.jpg"
     }
   ],
   "version": 3
