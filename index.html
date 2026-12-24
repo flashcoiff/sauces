@@ -59,7 +59,7 @@ header{background:#060504;text-align:center;padding-top:16px}#logo{display:block
 .dates button{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:12px 14px;margin-top:8px;font-weight:400}
 .dates button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
 .dates b{display:flex;justify-content:space-between;gap:10px;font-size:19px;line-height:1.25}.dates b i{font-style:normal;font-size:16px;color:var(--hot);flex:none}
-.dates span{display:block;font-size:16px;line-height:1.35;margin-top:4px}.dates .puces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px 18px;margin-top:9px}.dates .puces span{margin:0;font-size:19px;color:var(--ink);padding-left:24px;position:relative}.puces span::before{content:"";position:absolute;left:3px;top:.42em;width:9px;height:9px;background:#d99a1c;border:1px solid #9a6a08;transform:rotate(45deg);border-radius:2px}.dates .puces+span{color:var(--soft);font-size:17px;font-style:italic;margin-top:10px}
+.dates span{display:block;font-size:16px;line-height:1.35;margin-top:4px}.dates .puces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px 18px;margin-top:9px}.dates .puces span{margin:0;font-size:19px;color:var(--ink);padding-left:24px;position:relative}.puces span::before{content:"";position:absolute;left:3px;top:.42em;width:9px;height:9px;background:#777;border:0;transform:rotate(45deg);border-radius:2px}.dates .puces+span{color:var(--soft);font-size:17px;font-style:italic;margin-top:10px}
 .dates button:disabled{cursor:default;opacity:.65}
 .nb{font-size:22px;font-weight:800;margin:6px 0 4px}
 .bar{position:fixed;inset:auto 0 0;background:var(--top);color:#fff;padding:12px 16px}
@@ -102,7 +102,7 @@ article{border:1px solid #3a301c}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=10;
+const V=11;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
