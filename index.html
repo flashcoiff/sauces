@@ -33,10 +33,6 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:11px;height:11px;flex:none;border:solid var(--hot);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}
 details[open] summary::after{transform:translateY(3px) rotate(225deg)}
 #opts{display:grid;gap:8px;margin-top:10px}
-#opts button{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);padding:8px 12px 8px 8px;border:2px solid transparent}
-#opts button:hover{border-color:var(--hot)}
-#opts svg,#opts img{width:104px;height:80px;object-fit:cover;border-radius:10px;display:block}
-#opts b{display:block;font-size:19px;line-height:1.2}#opts span span{font-size:16px;font-weight:400;color:var(--soft)}
 .prices{display:flex;justify-content:center;gap:24px;margin:8px 0 12px}
 .prices span{font-size:16px;color:var(--soft)}.prices b{display:block;font-size:25px;line-height:1.1;color:var(--ink)}
 .qty{display:flex;justify-content:center;align-items:center;gap:14px}
@@ -88,13 +84,19 @@ header{padding:0 0 92px}header>#haut{max-width:none;margin:0 0 6px;overflow:hidd
 header>p,header>h1{padding-inline:16px}
 
 @media(min-width:481px){#logo{height:clamp(300px,36vw,520px);max-height:none;width:auto;max-width:none;position:relative;left:50%;transform:translateX(-50%);padding:0}#haut.petit #logo{height:230px;max-width:none}}
+.plat{background:var(--bg);border:2px solid var(--line);border-radius:14px}.plat.pris{border-color:var(--hot)}
+.plat label{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px 8px 8px;cursor:pointer}
+#opts .plat img,#opts .plat svg{width:84px;height:66px;object-fit:cover;border-radius:10px;display:block}
+.plat b{display:block;font-size:19px;line-height:1.2}.plat label span span{display:block;font-size:16px;color:var(--soft);margin-top:2px}
+.plat input,.case input{width:28px;height:28px;margin:0;flex:none;accent-color:var(--hot);cursor:pointer}.plat input:not(:checked){appearance:none;border:2px solid var(--hot);border-radius:5px}
+.plat .qty{justify-content:flex-end;gap:10px;padding:0 12px 10px}.plat .qty span{margin-right:auto;padding-left:4px;color:var(--soft);font-size:17px}.plat .qty button{width:46px;height:46px;font-size:26px}.plat .qty output{font-size:24px;min-width:34px;text-align:center}
+#ps{line-height:1.3}
 </style></head><body>
 <header><div id="haut"><picture><source media="(min-width:481px)" srcset="banniere.jpg?v=17" width="2400" height="620"><img id="logo" src="banniere-tel.jpg?v=18" width="1240" height="620" alt="Maff Food House, le goût qui rassemble"></picture></div><h1 id="t" class="cache">Maff Food House</h1><p id="sub">Choisissez vos sauces, puis envoyez la commande sur WhatsApp.</p></header>
 <main id="c">
  <p class="note" id="err" hidden></p>
  <div class="pick dates" id="dates" hidden><h2>Prochains jours de préparation</h2><p class="hint" id="jh"></p><div id="jl"></div><p id="je" role="alert" class="alerte" hidden></p></div>
- <div class="pick"><h2 id="pl">Sélectionnez votre sauce</h2><details id="pick"><summary id="ps"></summary><div id="opts"></div></details></div>
- <div id="list" aria-live="polite"></div>
+ <div class="pick"><h2 id="pl">Sélectionnez vos sauces</h2><details id="pick"><summary id="ps"></summary><div id="opts"></div></details></div>
  <h3 id="ph">Paiement</h3>
  <fieldset class="pay" aria-labelledby="ph">
   <label><input type="radio" name="p" id="p-cash" value="cash">Cash</label>
@@ -111,7 +113,7 @@ header>p,header>h1{padding-inline:16px}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=18;
+const V=19;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='',ouvert='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
@@ -132,13 +134,11 @@ const titre=()=>!M.titre||M.titre==='Sauces africaines maison'?'Maff Food House'
 const list=()=>{$('t').textContent=titre();$('t').classList.toggle('cache',titre()==='Maff Food House');const J=jours(),libre=J.filter(j=>!j.complet);
 if(!libre.some(j=>j.date===jour))jour='';const D=libre.find(j=>j.date===jour),plein=J.length&&!libre.length;
 const attend=J.length&&!jour;
-const on=attend?[]:M.sauces.map((s,i)=>i).filter(i=>servi(D,M.sauces[i]));if(!attend)sel=sel.filter(i=>on.includes(i));q=q.map((v,i)=>sel.includes(i)?v:0);
+const on=attend?M.sauces.map((s,i)=>i).filter(i=>libre.some(j=>servi(j,M.sauces[i]))):M.sauces.map((s,i)=>i).filter(i=>servi(D,M.sauces[i]));sel=sel.filter(i=>on.includes(i));q=q.map((v,i)=>sel.includes(i)?v:0);
 $('dates').hidden=!J.length;$('jh').textContent=plein?'Toutes les dates sont complètes pour le moment.':'Cochez le jour où vous voulez vos plats.';if(jour)$('je').hidden=true;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom),o=ouvert===j.date;return `<div class="jour${j.date===jour?' pris':''}${j.complet?' plein':''}"><div class="ligne"><label class="case"><input type="checkbox" data-cj="${j.date}" ${j.date===jour?'checked':''} ${j.complet?'disabled':''}><span class="cache">Choisir le ${esc(jourLong(j.date).toLowerCase())}</span></label><button type="button" data-j="${j.date}" aria-expanded="${o}"><b>${esc(jourLong(j.date))}${!j.complet&&Date.now()-j.ajoute<2592e5?'<em>Nouveau</em>':''}</b>${j.complet?'<i>Complet</i>':'<i class="voir">(voir sauces)</i>'}</button></div>${o?`<div class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${j.note?`<p class="note-j">${esc(j.note)}</p>`:''}`:''}</div>`}).join('');
 $('pick').parentNode.hidden=plein;
-$('pl').textContent=sel.length?'Ajouter une autre sauce':'Sélectionnez votre sauce';
-$('ps').textContent=attend?'Cochez d’abord un jour au-dessus':sel.length?'Choisir une autre sauce':'Appuyez pour voir les sauces';
-$('opts').innerHTML=on.map(i=>{const s=M.sauces[i];return `<button type="button" id="o${i}" data-o="${i}">${pic(s)?`<img src="${esc(pic(s))}" alt="" loading="lazy">`:bowl(i)}<span><b>${esc(s.nom)}</b><span>${fm(s.cash)} cash, ${fm(s.square)} Square</span></span></button>`}).join('');
-$('list').innerHTML=sel.length?sel.map(i=>{const s=M.sauces[i];return `<article>${pic(s)?`<img src="${esc(pic(s))}" alt="" loading="lazy">`:bowl(i)}<h2>${esc(s.nom)}</h2>${s.format?`<p class="fmt">${esc(s.format)}</p>`:''}<div class="prices"><span><b>${fm(s.cash)}</b>cash</span><span><b>${fm(s.square)}</b>Square</span></div><div class="qty"><button type="button" id="m${i}" data-i="${i}" data-d="-1" aria-label="Enlever ${esc(s.nom)}">−</button><output id="q${i}"></output><button type="button" class="plus" id="a${i}" data-i="${i}" data-d="1" aria-label="Ajouter ${esc(s.nom)}">+</button></div></article>`}).join(''):'';sum()};
+$('ps').textContent=sel.length?M.sauces.map((s,i)=>sel.includes(i)?q[i]+' x '+s.nom:'').filter(Boolean).join(', '):'Appuyez pour voir les sauces';
+$('opts').innerHTML=on.map(i=>{const s=M.sauces[i],c=sel.includes(i);return `<div class="plat${c?' pris':''}" id="p${i}"><label>${pic(s)?`<img src="${esc(pic(s))}" alt="">`:bowl(i)}<span><b>${esc(s.nom)}</b>${s.format?`<span>${esc(s.format)}</span>`:''}<span>${fm(s.cash)} cash, ${fm(s.square)} Square</span></span><input type="checkbox" id="o${i}" data-o="${i}" ${c?'checked':''}></label>${c?`<div class="qty"><span>Quantité</span><button type="button" id="m${i}" data-i="${i}" data-d="-1" aria-label="Enlever ${esc(s.nom)}">−</button><output id="q${i}" aria-live="polite">${q[i]}</output><button type="button" class="plus" id="a${i}" data-i="${i}" data-d="1" aria-label="Ajouter ${esc(s.nom)}">+</button></div>`:''}</div>`}).join('');sum()};
 const recap=(c,p,j)=>{document.title='Commande en images';$('t').textContent='Commande en images';$('t').classList.remove('cache');$('haut').classList.add('petit');$('sub').textContent=/^\d{4}-\d\d-\d\d$/.test(j||'')?'Pour le '+jourLong(j).toLowerCase():'Les sauces choisies par le client.';
 p=p==='square'?'square':'cash';const L=c.split('_').map(x=>/^([a-z0-9]+)-(\d{1,2})(?:-(\d+(?:\.\d{1,2})?))?$/.exec(x)).filter(Boolean);let C=0,N=0,unk=false;
 $('c').innerHTML='<div id="list">'+L.map(([,id,n,u])=>{const i=M.sauces.findIndex(s=>s.id===id),s=M.sauces[i],v=u!==undefined?+u:s?.[p];n=+n;N+=n;if(ok(v))C+=Math.round(v*100)*n;else unk=true;
@@ -155,10 +155,10 @@ const sum=()=>{let n=0,c=0,unk=false,L=[];
  if(!n){a.removeAttribute('href');return}
  const nom=$('nom').value.trim(),m=$('msg').value.trim();
  a.href='https://wa.me/'+tel()+'?text='+encodeURIComponent([jour?`Bonjour ! Je voudrais commander pour le ${jourLong(jour).toLowerCase()} :`:'Bonjour ! Je voudrais commander :',...L,'',`Total : ${T}`,`Paiement : ${P}`,'',location.origin+location.pathname.replace(/[^/]*$/,'')+'?c='+M.sauces.map((s,i)=>q[i]&&s.id?s.id+'-'+q[i]+(ok(s[pay])?'-'+s[pay]:''):'').filter(Boolean).join('_')+'&p='+pay+(jour?'&j='+jour:''),pay==='square'&&link?link:null,nom?`Nom : ${nom}`:null,m?`Message : ${m}`:null].filter(x=>x!==null).join('\n'))};
-$('list').onclick=e=>{const b=e.target.closest('[data-d]');if(b){const i=+b.dataset.i;q[i]=Math.max(0,Math.min(99,q[i]+ +b.dataset.d));if(q[i])sum();else{sel=sel.filter(x=>x!==i);list()}}};
 $('jl').onchange=e=>{const d=e.target.dataset.cj;if(!d)return;const avant=sel.map(i=>M.sauces[i].nom);jour=e.target.checked?d:'';list();const reste=sel.map(i=>M.sauces[i].nom),perdu=avant.filter(x=>!reste.includes(x));if(perdu.length){$('je').hidden=false;$('je').textContent='Pas préparé ce jour-là, donc retiré de la commande : '+perdu.join(', ')+'.'}document.querySelector(`[data-cj="${d}"]`)?.focus({preventScroll:true})};
 $('jl').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const d=b.dataset.j;ouvert=ouvert===d?'':d;list();document.querySelector(`[data-j="${d}"]`)?.focus({preventScroll:true})};
-$('opts').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;const i=+o.dataset.o;if(!sel.includes(i)){sel.unshift(i);q[i]=1}else q[i]=Math.min(99,q[i]+1);$('pick').open=false;list();$('ps').focus({preventScroll:true})};
+$('opts').onchange=e=>{const i=+e.target.dataset.o;if(e.target.checked){sel.push(i);q[i]=1}else{sel=sel.filter(x=>x!==i);q[i]=0}list();$('o'+i)?.focus({preventScroll:true})};
+$('opts').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=+b.dataset.i;q[i]=Math.max(0,Math.min(99,q[i]+ +b.dataset.d));if(!q[i]){sel=sel.filter(x=>x!==i);list();$('o'+i)?.focus({preventScroll:true})}else{sum();$('ps').textContent=M.sauces.map((s,i)=>sel.includes(i)?q[i]+' x '+s.nom:'').filter(Boolean).join(', ')}};
 document.querySelectorAll('[name=p]').forEach(r=>r.onchange=()=>{pay=r.value;list()});
 $('nom').oninput=$('msg').oninput=()=>{if($('nom').value.trim())$('ne').hidden=true;sum()};
 // La commande est aussi enregistrée pour la liste des administrateurs. WhatsApp s'ouvre même si l'enregistrement échoue.
