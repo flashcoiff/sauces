@@ -9,13 +9,13 @@
 <meta property="og:url" content="https://flashcoiff.github.io/sauces/">
 <meta property="og:image" content="https://flashcoiff.github.io/sauces/apercu.png?v=7">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1f14);--ink:light-dark(#14291b,#f1f7ec);--soft:light-dark(#4c6152,#b3c6b5);--card:light-dark(#eaf3dc,#183322);--line:light-dark(#7d9482,#6f8a76);--top:#17502d;--hot:#d8401b;--wa:#0b7a3e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 "Times New Roman",Times,Tinos,serif;overflow-x:clip}
 header{background:var(--top);color:#fff;padding:28px 16px 92px}
 header>*,main,.bar>div{max-width:820px;margin-inline:auto}
 h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin-block:0 8px;font-weight:800;text-wrap:balance}
@@ -26,7 +26,7 @@ article{background:var(--card);border-radius:24px;padding:16px;text-align:center
 article svg{width:min(100%,230px);display:block;margin:auto}
 h2{font-size:24px;line-height:1.15;margin:8px 0 2px}
 h3{font-size:20px;margin:28px 0 10px}
-.fmt,.hint{color:var(--soft);font-size:15px;margin:0}
+.fmt,.hint{color:var(--soft);font-size:16px;margin:0}
 .pick{background:var(--card);border-radius:24px;padding:18px 16px;margin-bottom:16px}.pick h2{font-size:22px;margin:0 0 8px}
 summary{list-style:none;cursor:pointer;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;font-size:18px;font-weight:600;border:2px solid var(--hot);border-radius:14px;background:var(--bg)}
 summary::-webkit-details-marker{display:none}
@@ -36,12 +36,12 @@ details[open] summary::after{transform:translateY(3px) rotate(225deg)}
 #opts button{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);padding:8px 12px 8px 8px;border:2px solid transparent}
 #opts button:hover{border-color:var(--hot)}
 #opts svg,#opts img{width:104px;height:80px;object-fit:cover;border-radius:10px;display:block}
-#opts b{display:block;font-size:19px;line-height:1.2}#opts span span{font-size:15px;font-weight:400;color:var(--soft)}
+#opts b{display:block;font-size:19px;line-height:1.2}#opts span span{font-size:16px;font-weight:400;color:var(--soft)}
 .prices{display:flex;justify-content:center;gap:24px;margin:8px 0 12px}
-.prices span{font-size:15px;color:var(--soft)}.prices b{display:block;font-size:25px;line-height:1.1;color:var(--ink)}
+.prices span{font-size:16px;color:var(--soft)}.prices b{display:block;font-size:25px;line-height:1.1;color:var(--ink)}
 .qty{display:flex;justify-content:center;align-items:center;gap:14px}
 .qty output{font-size:28px;font-weight:800;min-width:44px}
-button,.go{font:600 17px/1.2 Gabarito,"Trebuchet MS",sans-serif;min-height:48px;border-radius:14px;border:0;cursor:pointer;padding:10px 18px;background:var(--top);color:#fff}
+button,.go{font:600 19px/1.2 "Times New Roman",Times,Tinos,serif;min-height:48px;border-radius:14px;border:0;cursor:pointer;padding:10px 18px;background:var(--top);color:#fff}
 .qty button{width:52px;height:52px;padding:0;font-size:28px;border-radius:50%}
 .qty button:disabled{opacity:.35;cursor:default}
 .plus{background:var(--hot)!important}
@@ -52,19 +52,19 @@ button,.go{font:600 17px/1.2 Gabarito,"Trebuchet MS",sans-serif;min-height:48px;
 .pay input,.chk input{width:22px;height:22px;accent-color:var(--hot);flex:none}
 .f{display:block;margin-top:12px;font-weight:600}
 .f input,.f textarea{display:block;width:100%;margin-top:4px;font-family:inherit;font-size:16px;line-height:1.4;padding:12px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
-.note{background:#ffd65c;color:#2b2100;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.note{background:#ffd65c;color:#2b2100;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:16px}
 .mode{font-size:19px;text-align:right}
 header{background:#060504;text-align:center;padding-top:16px}#logo{display:block;width:min(76vw,300px);height:auto;margin:0 auto 10px;border-radius:20px}#logo.petit{width:150px}.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pick.dates{padding-bottom:16px}
 .dates button{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:12px 14px;margin-top:8px;font-weight:400}
 .dates button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
-.dates b{display:flex;justify-content:space-between;gap:10px;font-size:19px;line-height:1.25}.dates b i{font-style:normal;font-size:15px;color:var(--hot);flex:none}
-.dates span{display:block;font-size:16px;line-height:1.35;margin-top:4px}.dates span+span{color:var(--soft);font-size:15px}
+.dates b{display:flex;justify-content:space-between;gap:10px;font-size:19px;line-height:1.25}.dates b i{font-style:normal;font-size:16px;color:var(--hot);flex:none}
+.dates span{display:block;font-size:16px;line-height:1.35;margin-top:4px}.dates .puces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px 18px;margin-top:9px}.dates .puces span{margin:0;font-size:19px;color:var(--ink);padding-left:24px;position:relative}.puces span::before{content:"";position:absolute;left:3px;top:.42em;width:9px;height:9px;background:#d99a1c;border:1px solid #9a6a08;transform:rotate(45deg);border-radius:2px}.dates .puces+span{color:var(--soft);font-size:17px;font-style:italic;margin-top:10px}
 .dates button:disabled{cursor:default;opacity:.65}
 .nb{font-size:22px;font-weight:800;margin:6px 0 4px}
 .bar{position:fixed;inset:auto 0 0;background:var(--top);color:#fff;padding:12px 16px}
 .bar>div{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.bar span{white-space:nowrap}.go{flex:0 1 auto}article img{width:100%;height:200px;object-fit:cover;border-radius:14px;display:block}.ed img{width:120px;height:90px;object-fit:cover;border-radius:10px;display:block;margin-top:8px}.bar b{display:block;font-size:28px;line-height:1.1}.bar span{font-size:15px}
+.bar span{white-space:nowrap}.go{flex:0 1 auto}article img{width:100%;height:200px;object-fit:cover;border-radius:14px;display:block}.ed img{width:120px;height:90px;object-fit:cover;border-radius:10px;display:block;margin-top:8px}.bar b{display:block;font-size:28px;line-height:1.1}.bar span{font-size:16px}
 .go{background:#fff;color:#0d4a28;text-decoration:none;display:flex;align-items:center;text-align:center;font-size:18px;font-weight:800}
 .go[aria-disabled=true]{opacity:.6}
 .ed{background:var(--card);border-radius:18px;padding:14px;margin-top:14px}
@@ -94,7 +94,7 @@ header{background:#060504;text-align:center;padding-top:16px}#logo{display:block
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=7;
+const V=8;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
@@ -115,7 +115,7 @@ const titre=()=>!M.titre||M.titre==='Sauces africaines maison'?'Maff Food House'
 const list=()=>{$('t').textContent=titre();$('t').classList.toggle('cache',titre()==='Maff Food House');const J=jours(),libre=J.filter(j=>!j.complet);
 if(!libre.some(j=>j.date===jour))jour=libre[0]?.date||'';const D=libre.find(j=>j.date===jour),plein=J.length&&!libre.length;
 const on=plein?[]:M.sauces.map((s,i)=>i).filter(i=>servi(D,M.sauces[i]));sel=sel.filter(i=>on.includes(i));q=q.map((v,i)=>sel.includes(i)?v:0);
-$('dates').hidden=!J.length;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom);return `<button type="button" data-j="${j.date}" aria-pressed="${j.date===jour}" ${j.complet?'disabled':''}><b>${esc(jourLong(j.date))}${j.complet?'<i>Complet</i>':j.date===jour?'<i>Choisi</i>':''}</b><span>${j.sauces?.length?esc(n.join(', ')):'Tout le menu'}</span>${j.note?`<span>${esc(j.note)}</span>`:''}</button>`}).join('');
+$('dates').hidden=!J.length;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom);return `<button type="button" data-j="${j.date}" aria-pressed="${j.date===jour}" ${j.complet?'disabled':''}><b>${esc(jourLong(j.date))}${j.complet?'<i>Complet</i>':j.date===jour?'<i>Choisi</i>':''}</b><span class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</span>${j.note?`<span>${esc(j.note)}</span>`:''}</button>`}).join('');
 $('pick').parentNode.hidden=plein;
 $('pl').textContent=sel.length?'Ajouter une autre sauce':'Sélectionnez votre sauce';
 $('ps').textContent=sel.length?'Choisir une autre sauce':'Appuyez pour voir les sauces';
