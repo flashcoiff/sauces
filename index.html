@@ -59,6 +59,7 @@ header{background:#060504;text-align:center;padding-top:16px}.cache{position:abs
 .jour{background:var(--bg);border:2px solid var(--line);border-radius:14px;margin-top:8px;overflow:hidden}.jour.pris{border-color:var(--hot)}.jour.plein{opacity:.65}
 .jour button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 14px;background:none;color:var(--ink);text-align:left;font-weight:400;border-radius:12px}
 .jour button b{flex:1}.jour i{font-style:normal;font-weight:700;font-size:16px;color:var(--hot);flex:none}
+.jour i.voir{font-weight:400;color:var(--soft);font-size:17px}
 .jour button::after{content:"";width:9px;height:9px;flex:none;border:solid var(--hot);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}.jour button[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 .puces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px 18px;padding:2px 14px 13px}.puces span{padding-left:22px;position:relative}.puces span::before{content:"";position:absolute;left:2px;top:.45em;width:9px;height:9px;background:#777;transform:rotate(45deg);border-radius:2px}
 .note-j{margin:0;padding:0 14px 12px;color:var(--soft);font-size:17px;font-style:italic}
@@ -109,7 +110,7 @@ header>p,header>h1{padding-inline:16px}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=12;
+const V=13;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='',ouvert='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
@@ -130,7 +131,7 @@ const titre=()=>!M.titre||M.titre==='Sauces africaines maison'?'Maff Food House'
 const list=()=>{$('t').textContent=titre();$('t').classList.toggle('cache',titre()==='Maff Food House');const J=jours(),libre=J.filter(j=>!j.complet);
 if(!libre.some(j=>j.date===jour))jour=libre[0]?.date||'';const D=libre.find(j=>j.date===jour),plein=J.length&&!libre.length;
 const on=plein?[]:M.sauces.map((s,i)=>i).filter(i=>servi(D,M.sauces[i]));sel=sel.filter(i=>on.includes(i));q=q.map((v,i)=>sel.includes(i)?v:0);
-$('dates').hidden=!J.length;$('jh').textContent=libre.length>1?'Touchez un jour pour le choisir et voir ses plats.':'Touchez le jour pour voir ses plats.';$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom),o=ouvert===j.date;return `<div class="jour${j.date===jour?' pris':''}${j.complet?' plein':''}"><button type="button" data-j="${j.date}" aria-expanded="${o}"><b>${esc(jourLong(j.date))}</b>${j.complet?'<i>Complet</i>':j.date===jour?'<i>Jour choisi</i>':''}</button>${o?`<div class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${j.note?`<p class="note-j">${esc(j.note)}</p>`:''}`:''}</div>`}).join('');
+$('dates').hidden=!J.length;$('jh').textContent=libre.length>1?'Touchez un jour pour le choisir et voir ses plats.':'Touchez le jour pour voir ses plats.';$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom),o=ouvert===j.date;return `<div class="jour${j.date===jour?' pris':''}${j.complet?' plein':''}"><button type="button" data-j="${j.date}" aria-expanded="${o}"><b>${esc(jourLong(j.date))}</b>${j.complet?'<i>Complet</i>':'<i class="voir">(voir sauces)</i>'}${j.date===jour?'<span class="cache">, jour choisi</span>':''}</button>${o?`<div class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${j.note?`<p class="note-j">${esc(j.note)}</p>`:''}`:''}</div>`}).join('');
 $('pick').parentNode.hidden=plein;
 $('pl').textContent=sel.length?'Ajouter une autre sauce':'Sélectionnez votre sauce';
 $('ps').textContent=sel.length?'Choisir une autre sauce':'Appuyez pour voir les sauces';
