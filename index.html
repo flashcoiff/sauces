@@ -53,6 +53,12 @@ button,.go{font:600 17px/1.2 Gabarito,"Trebuchet MS",sans-serif;min-height:48px;
 .f input,.f textarea{display:block;width:100%;margin-top:4px;font-family:inherit;font-size:16px;line-height:1.4;padding:12px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .note{background:#ffd65c;color:#2b2100;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:15px}
 .mode{font-size:19px;text-align:right}
+.pick.dates{padding-bottom:16px}
+.dates button{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:12px 14px;margin-top:8px;font-weight:400}
+.dates button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
+.dates b{display:flex;justify-content:space-between;gap:10px;font-size:19px;line-height:1.25}.dates b i{font-style:normal;font-size:15px;color:var(--hot);flex:none}
+.dates span{display:block;font-size:16px;line-height:1.35;margin-top:4px}.dates span+span{color:var(--soft);font-size:15px}
+.dates button:disabled{cursor:default;opacity:.65}
 .nb{font-size:22px;font-weight:800;margin:6px 0 4px}
 .bar{position:fixed;inset:auto 0 0;background:var(--top);color:#fff;padding:12px 16px}
 .bar>div{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -67,6 +73,7 @@ button,.go{font:600 17px/1.2 Gabarito,"Trebuchet MS",sans-serif;min-height:48px;
 <header><h1 id="t">Sauces africaines maison</h1><p id="sub">Choisissez vos sauces, puis envoyez la commande sur WhatsApp.</p></header>
 <main id="c">
  <p class="note" id="err" hidden></p>
+ <div class="pick dates" id="dates" hidden><h2>Prochains jours de préparation</h2><div id="jl"></div></div>
  <div class="pick"><h2 id="pl">Sélectionnez votre sauce</h2><details id="pick"><summary id="ps"></summary><div id="opts"></div></details></div>
  <div id="list" aria-live="polite"></div>
  <h3 id="ph">Paiement</h3>
@@ -83,9 +90,13 @@ button,.go{font:600 17px/1.2 Gabarito,"Trebuchet MS",sans-serif;min-height:48px;
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=3;
+const V=4;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
-let M={titre:'Sauces africaines maison',sauces:[]},q=[],sel=[],pay='cash';
+let M={titre:'Sauces africaines maison',sauces:[]},q=[],sel=[],pay='cash',jour='';
+const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
+const auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const jours=()=>(Array.isArray(M.jours)?M.jours:[]).filter(j=>/^\d{4}-\d\d-\d\d$/.test(j.date||'')&&j.date>=auj()).sort((a,b)=>a.date<b.date?-1:1);
+const servi=(j,s)=>s.dispo!==false&&(!j||!j.sauces?.length||j.sauces.includes(s.id));
 const pic=s=>/^photos\/[\w-]+\.jpg$/.test(s.photo||'')?s.photo:'';
 const ok=v=>typeof v==='number'&&v>=0;
 const sq=()=>M.sauces.forEach(s=>s.square=ok(s.cash)?Math.round((s.cash+(M.supplementSquare||0))*100)/100:null);
@@ -94,12 +105,16 @@ const tel=()=>{const d=String(M.whatsapp||'').replace(/\D/g,'').replace(/^00/,''
 const looks=[['#5c6b1f','#7f8f33','#434f14'],['#3f7d2a','#5e9f3c','#2c5f1d'],['#b8421a','#7a3a1c','#5e2a13'],['#d98a2b','#f3d9a4','#e0b66d'],['#a8652a','#6b3617','#52280f'],['#6f9a2f','#a5c957','#d5e79a']];
 const bowl=i=>{const[a,b,d]=looks[i%6],ch=[2,3,4].includes(i%6);let s='';for(let k=0;k<(ch?7:16);k++){const t=k*2.4+i,R=ch?16+k*7:14+k*3.3,x=(110+Math.cos(t)*R).toFixed(1),y=(82+Math.sin(t)*R*.5).toFixed(1);s+=ch?`<rect x="${x-13}" y="${y-8}" width="26" height="16" rx="7" fill="${k%2?b:d}" transform="rotate(${k*37%60-30} ${x} ${y})"/>`:`<ellipse cx="${x}" cy="${y}" rx="${10-k%4}" ry="4" fill="${k%2?b:d}" transform="rotate(${k*47%180} ${x} ${y})"/>`}
 return `<svg viewBox="0 0 220 170" aria-hidden="true"><ellipse cx="110" cy="158" rx="72" ry="9" fill="#0003"/><path d="M12 80c0 48 40 78 98 78s98-30 98-78z" fill="#d8401b"/><path d="M130 157c46-6 78-34 78-77h-26c0 38-20 66-52 77z" fill="#a92d10"/><path d="M27 121q16 18 30 13t28 11 25 2 25-2 28-11 30-13" fill="none" stroke="#ffd65c" stroke-width="5" stroke-linecap="round"/><ellipse cx="110" cy="80" rx="98" ry="52" fill="#f0623b"/><ellipse cx="110" cy="82" rx="86" ry="43" fill="#7d1f0a"/><ellipse cx="110" cy="85" rx="82" ry="39" fill="${a}"/>${s}<path d="M52 74q18-20 48-24" fill="none" stroke="#ffb347" stroke-width="5" stroke-linecap="round" opacity=".8"/><circle cx="150" cy="98" r="5" fill="#ff9b2f"/><circle cx="82" cy="104" r="4" fill="#ff9b2f"/><circle cx="142" cy="66" r="3.5" fill="#ff9b2f"/></svg>`};
-const list=()=>{$('t').textContent=M.titre;const on=M.sauces.map((s,i)=>i).filter(i=>M.sauces[i].dispo!==false);
+const list=()=>{$('t').textContent=M.titre;const J=jours(),libre=J.filter(j=>!j.complet);
+if(!libre.some(j=>j.date===jour))jour=libre[0]?.date||'';const D=libre.find(j=>j.date===jour),plein=J.length&&!libre.length;
+const on=plein?[]:M.sauces.map((s,i)=>i).filter(i=>servi(D,M.sauces[i]));sel=sel.filter(i=>on.includes(i));q=q.map((v,i)=>sel.includes(i)?v:0);
+$('dates').hidden=!J.length;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom);return `<button type="button" data-j="${j.date}" aria-pressed="${j.date===jour}" ${j.complet?'disabled':''}><b>${esc(jourLong(j.date))}${j.complet?'<i>Complet</i>':j.date===jour?'<i>Choisi</i>':''}</b><span>${j.sauces?.length?esc(n.join(', ')):'Tout le menu'}</span>${j.note?`<span>${esc(j.note)}</span>`:''}</button>`}).join('');
+$('pick').parentNode.hidden=plein;
 $('pl').textContent=sel.length?'Ajouter une autre sauce':'Sélectionnez votre sauce';
 $('ps').textContent=sel.length?'Choisir une autre sauce':'Appuyez pour voir les sauces';
 $('opts').innerHTML=on.map(i=>{const s=M.sauces[i];return `<button type="button" id="o${i}" data-o="${i}">${pic(s)?`<img src="${esc(pic(s))}" alt="" loading="lazy">`:bowl(i)}<span><b>${esc(s.nom)}</b><span>${fm(s.cash)} cash, ${fm(s.square)} Square</span></span></button>`}).join('');
 $('list').innerHTML=sel.length?sel.map(i=>{const s=M.sauces[i];return `<article>${pic(s)?`<img src="${esc(pic(s))}" alt="" loading="lazy">`:bowl(i)}<h2>${esc(s.nom)}</h2>${s.format?`<p class="fmt">${esc(s.format)}</p>`:''}<div class="prices"><span><b>${fm(s.cash)}</b>cash</span><span><b>${fm(s.square)}</b>Square</span></div><div class="qty"><button type="button" id="m${i}" data-i="${i}" data-d="-1" aria-label="Enlever ${esc(s.nom)}">−</button><output id="q${i}"></output><button type="button" class="plus" id="a${i}" data-i="${i}" data-d="1" aria-label="Ajouter ${esc(s.nom)}">+</button></div></article>`}).join(''):'';sum()};
-const recap=(c,p)=>{document.title='Commande en images';$('t').textContent='Commande en images';$('sub').textContent='Les sauces choisies par le client.';
+const recap=(c,p,j)=>{document.title='Commande en images';$('t').textContent='Commande en images';$('sub').textContent=/^\d{4}-\d\d-\d\d$/.test(j||'')?'Pour le '+jourLong(j).toLowerCase():'Les sauces choisies par le client.';
 p=p==='square'?'square':'cash';const L=c.split('_').map(x=>/^([a-z0-9]+)-(\d{1,2})(?:-(\d+(?:\.\d{1,2})?))?$/.exec(x)).filter(Boolean);let C=0,N=0,unk=false;
 $('c').innerHTML='<div id="list">'+L.map(([,id,n,u])=>{const i=M.sauces.findIndex(s=>s.id===id),s=M.sauces[i],v=u!==undefined?+u:s?.[p];n=+n;N+=n;if(ok(v))C+=Math.round(v*100)*n;else unk=true;
 return `<article>${!s?'':pic(s)?`<img src="${esc(pic(s))}" alt="">`:bowl(i)}<h2>${s?esc(s.nom):'Sauce retirée du menu'}</h2><p class="nb">${ok(v)?`${n} x ${fm(v)} = ${fm(Math.round(v*100)*n/100)}`:`Quantité : ${n}, prix à confirmer`}</p></article>`}).join('')+'</div>';
@@ -114,12 +129,18 @@ const sum=()=>{let n=0,c=0,unk=false,L=[];
  const a=$('go');a.setAttribute('aria-disabled',!n);
  if(!n){a.removeAttribute('href');return}
  const nom=$('nom').value.trim(),m=$('msg').value.trim();
- a.href='https://wa.me/'+tel()+'?text='+encodeURIComponent(['Bonjour ! Je voudrais commander :',...L,'',`Total : ${T}`,`Paiement : ${P}`,'',location.origin+location.pathname.replace(/[^/]*$/,'')+'?c='+M.sauces.map((s,i)=>q[i]&&s.id?s.id+'-'+q[i]+(ok(s[pay])?'-'+s[pay]:''):'').filter(Boolean).join('_')+'&p='+pay,pay==='square'&&link?link:null,nom?`Nom : ${nom}`:null,m?`Message : ${m}`:null].filter(x=>x!==null).join('\n'))};
+ a.href='https://wa.me/'+tel()+'?text='+encodeURIComponent([jour?`Bonjour ! Je voudrais commander pour le ${jourLong(jour).toLowerCase()} :`:'Bonjour ! Je voudrais commander :',...L,'',`Total : ${T}`,`Paiement : ${P}`,'',location.origin+location.pathname.replace(/[^/]*$/,'')+'?c='+M.sauces.map((s,i)=>q[i]&&s.id?s.id+'-'+q[i]+(ok(s[pay])?'-'+s[pay]:''):'').filter(Boolean).join('_')+'&p='+pay+(jour?'&j='+jour:''),pay==='square'&&link?link:null,nom?`Nom : ${nom}`:null,m?`Message : ${m}`:null].filter(x=>x!==null).join('\n'))};
 $('list').onclick=e=>{const b=e.target.closest('[data-d]');if(b){const i=+b.dataset.i;q[i]=Math.max(0,Math.min(99,q[i]+ +b.dataset.d));if(q[i])sum();else{sel=sel.filter(x=>x!==i);list()}}};
+$('jl').onclick=e=>{const b=e.target.closest('[data-j]');if(b){jour=b.dataset.j;list();document.querySelector(`[data-j="${jour}"]`)?.focus({preventScroll:true})}};
 $('opts').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;const i=+o.dataset.o;if(!sel.includes(i)){sel.unshift(i);q[i]=1}else q[i]=Math.min(99,q[i]+1);$('pick').open=false;list();$('ps').focus({preventScroll:true})};
 document.querySelectorAll('[name=p]').forEach(r=>r.onchange=()=>{pay=r.value;list()});
 $('nom').oninput=$('msg').oninput=sum;
-document.addEventListener('visibilitychange',async()=>{if(document.hidden||sel.length)return;try{const m=await(await fetch('menu.json',{cache:'no-cache'})).json();if(neuf(m)||sel.length||new URLSearchParams(location.search).has('c'))return;M=m;q=M.sauces.map(()=>0);sq();list()}catch{}});
-(async()=>{try{const a=await fetch('menu.json',{cache:'no-cache'});if(!a.ok)throw 0;const m=await a.json();if(neuf(m))return;M=m;q=M.sauces.map(()=>0);sq();const u=new URLSearchParams(location.search),c=u.get('c');c?recap(c,u.get('p')):list()}catch{$('t').textContent=M.titre;$('err').hidden=false;$('err').textContent='Le menu ne s’affiche pas. Vérifiez votre connexion, puis rechargez la page.'}})();
+// Le dépôt donne les changements tout de suite ; le site publié sert de secours.
+const lire=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw 0;return r.json()};
+const charge=async()=>{const vif=lire('https://api.github.com/repos/flashcoiff/sauces/contents/menu.json',{cache:'no-cache',headers:{Accept:'application/vnd.github.raw+json'},signal:AbortSignal.timeout?.(2500)}).then(m=>Array.isArray(m.sauces)?m:null).catch(()=>null);
+const site=await lire('menu.json',{cache:'no-cache'}).catch(()=>null),m=await vif||site;if(!m)throw 0;return[m,site||m]};
+document.addEventListener('error',e=>{const i=e.target,p=i.getAttribute?.('src');if(i.tagName==='IMG'&&/^photos\/[\w-]+\.jpg$/.test(p||''))i.src='https://raw.githubusercontent.com/flashcoiff/sauces/main/'+p},true);
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||sel.length)return;try{const[m,site]=await charge();if(neuf(site)||sel.length||new URLSearchParams(location.search).has('c'))return;M=m;q=M.sauces.map(()=>0);sq();list()}catch{}});
+(async()=>{try{const[m,site]=await charge();if(neuf(site))return;M=m;q=M.sauces.map(()=>0);sq();const u=new URLSearchParams(location.search),c=u.get('c');c?recap(c,u.get('p'),u.get('j')):list()}catch{$('t').textContent=M.titre;$('err').hidden=false;$('err').textContent='Le menu ne s’affiche pas. Vérifiez votre connexion, puis rechargez la page.'}})();
 }
 </script></body></html>
