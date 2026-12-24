@@ -59,7 +59,7 @@ header{background:#060504;text-align:center;padding-top:16px}.cache{position:abs
 .jour{background:var(--bg);border:2px solid var(--line);border-radius:14px;margin-top:8px;overflow:hidden}.jour.pris{border-color:var(--hot)}.jour.plein{opacity:.65}
 .ligne{display:flex;align-items:stretch}.case{display:grid;place-items:center;width:50px;flex:none;cursor:pointer;position:relative}.case input{width:26px;height:26px;margin:0;accent-color:var(--hot);cursor:pointer}.jour.plein .case input{cursor:default}.alerte{margin:8px 0 0;font-weight:600;color:#ff9a80}
 .jour button{display:flex;align-items:center;gap:7px;width:100%;min-height:50px;padding:8px 14px 8px 2px;background:none;color:var(--ink);text-align:left;font-weight:400;border-radius:12px}
-.jour button b{flex:1}.jour i{font-style:normal;font-weight:700;font-size:16px;color:var(--hot);flex:none}
+.jour button b{flex:1}.jour em{display:inline-block;margin-left:7px;padding:1px 8px;border-radius:99px;background:#e5b544;color:#1a1204;font:700 13px/1.4 "Times New Roman",Tinos,serif;vertical-align:2px}.jour i{font-style:normal;font-weight:700;font-size:16px;color:var(--hot);flex:none}
 .jour i.voir{font-weight:400;color:var(--soft);font-size:16px}.case input:not(:checked){appearance:none;border:2px solid var(--hot);border-radius:5px;background:#0000}
 .jour button::after{content:"";width:9px;height:9px;flex:none;border:solid var(--hot);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}.jour button[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 .puces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 18px;padding:2px 14px 13px 52px}.puces span{padding-left:22px;position:relative}.puces span::before{content:"";position:absolute;left:2px;top:.45em;width:9px;height:9px;background:#777;transform:rotate(45deg);border-radius:2px}
@@ -111,7 +111,7 @@ header>p,header>h1{padding-inline:16px}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=14;
+const V=15;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='',ouvert='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
@@ -133,7 +133,7 @@ const list=()=>{$('t').textContent=titre();$('t').classList.toggle('cache',titre
 if(!libre.some(j=>j.date===jour))jour='';const D=libre.find(j=>j.date===jour),plein=J.length&&!libre.length;
 const attend=J.length&&!jour;
 const on=attend?[]:M.sauces.map((s,i)=>i).filter(i=>servi(D,M.sauces[i]));if(!attend)sel=sel.filter(i=>on.includes(i));q=q.map((v,i)=>sel.includes(i)?v:0);
-$('dates').hidden=!J.length;$('jh').textContent=plein?'Toutes les dates sont complètes pour le moment.':'Cochez le jour où vous voulez vos plats.';if(jour)$('je').hidden=true;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom),o=ouvert===j.date;return `<div class="jour${j.date===jour?' pris':''}${j.complet?' plein':''}"><div class="ligne"><label class="case"><input type="checkbox" data-cj="${j.date}" ${j.date===jour?'checked':''} ${j.complet?'disabled':''}><span class="cache">Choisir le ${esc(jourLong(j.date).toLowerCase())}</span></label><button type="button" data-j="${j.date}" aria-expanded="${o}"><b>${esc(jourLong(j.date))}</b>${j.complet?'<i>Complet</i>':'<i class="voir">(voir sauces)</i>'}</button></div>${o?`<div class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${j.note?`<p class="note-j">${esc(j.note)}</p>`:''}`:''}</div>`}).join('');
+$('dates').hidden=!J.length;$('jh').textContent=plein?'Toutes les dates sont complètes pour le moment.':'Cochez le jour où vous voulez vos plats.';if(jour)$('je').hidden=true;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom),o=ouvert===j.date;return `<div class="jour${j.date===jour?' pris':''}${j.complet?' plein':''}"><div class="ligne"><label class="case"><input type="checkbox" data-cj="${j.date}" ${j.date===jour?'checked':''} ${j.complet?'disabled':''}><span class="cache">Choisir le ${esc(jourLong(j.date).toLowerCase())}</span></label><button type="button" data-j="${j.date}" aria-expanded="${o}"><b>${esc(jourLong(j.date))}${!j.complet&&Date.now()-j.ajoute<2592e5?'<em>Nouveau</em>':''}</b>${j.complet?'<i>Complet</i>':'<i class="voir">(voir sauces)</i>'}</button></div>${o?`<div class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${j.note?`<p class="note-j">${esc(j.note)}</p>`:''}`:''}</div>`}).join('');
 $('pick').parentNode.hidden=plein;
 $('pl').textContent=sel.length?'Ajouter une autre sauce':'Sélectionnez votre sauce';
 $('ps').textContent=attend?'Cochez d’abord un jour au-dessus':sel.length?'Choisir une autre sauce':'Appuyez pour voir les sauces';
