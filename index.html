@@ -7,7 +7,7 @@
 <meta property="og:description" content="Choisissez vos plats et envoyez votre commande sur WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://flashcoiff.github.io/sauces/">
-<meta property="og:image" content="https://flashcoiff.github.io/sauces/apercu.jpg?v=12">
+<meta property="og:image" content="https://flashcoiff.github.io/sauces/apercu.jpg?v=16">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Tinos:wght@400;700&display=swap">
 <style>
@@ -89,7 +89,7 @@ header>p,header>h1{padding-inline:16px}
 #haut.petit #logo{max-width:210px}
 @media(min-width:481px){#logo{height:clamp(400px,36vw,520px);width:auto;max-width:none;position:relative;left:50%;transform:translateX(-50%);padding:0}#haut.petit #logo{height:230px;max-width:none}}
 </style></head><body>
-<header><div id="haut"><picture><source media="(min-width:481px)" srcset="banniere.jpg" width="2400" height="620"><img id="logo" src="logo-rond.jpg" width="900" height="900" alt="Maff Food House, le goût qui rassemble"></picture></div><h1 id="t" class="cache">Maff Food House</h1><p id="sub">Choisissez vos sauces, puis envoyez la commande sur WhatsApp.</p></header>
+<header><div id="haut"><picture><source media="(min-width:481px)" srcset="banniere.jpg?v=16" width="2400" height="620"><img id="logo" src="logo-rond.jpg" width="900" height="900" alt="Maff Food House, le goût qui rassemble"></picture></div><h1 id="t" class="cache">Maff Food House</h1><p id="sub">Choisissez vos sauces, puis envoyez la commande sur WhatsApp.</p></header>
 <main id="c">
  <p class="note" id="err" hidden></p>
  <div class="pick dates" id="dates" hidden><h2>Prochains jours de préparation</h2><p class="hint" id="jh"></p><div id="jl"></div><p id="je" role="alert" class="alerte" hidden></p></div>
@@ -111,7 +111,7 @@ header>p,header>h1{padding-inline:16px}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=15;
+const V=16;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='',ouvert='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
