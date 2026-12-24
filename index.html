@@ -83,14 +83,16 @@ button,.go{font:600 17px/1.2 Gabarito,"Trebuchet MS",sans-serif;min-height:48px;
  </fieldset>
  <p class="hint" id="sq" style="margin-top:10px" hidden></p>
  <h3>Vos informations</h3>
- <label class="f">Votre nom<input id="nom" autocomplete="name"></label>
- <label class="f">Un message (facultatif)<textarea id="msg" rows="2" placeholder="Ex. : je passe samedi vers 15 h"></textarea></label>
+ <label class="f">Votre nom<input id="nom" autocomplete="name" maxlength="80" aria-describedby="nh"></label>
+ <p class="hint" id="nh" style="margin-top:6px">Votre nom et votre commande sont gardés seulement pour la préparer.</p>
+ <p id="ne" role="alert" hidden style="margin:6px 0 0;font-weight:600;color:light-dark(#b02c10,#ff9a80)">Écrivez votre nom pour envoyer la commande.</p>
+ <label class="f">Un message (facultatif)<textarea id="msg" rows="2" maxlength="500" placeholder="Ex. : je passe samedi vers 15 h"></textarea></label>
 </main>
 <div class="bar" id="bar"><div><p style="margin:0" aria-live="polite"><span id="n">Rien choisi</span><b id="tot">0 $</b></p><a class="go" id="go" target="_blank" rel="noopener">Envoyer sur WhatsApp</a></div></div>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=5;
+const V=6;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Sauces africaines maison',sauces:[]},q=[],sel=[],pay='cash',jour='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
@@ -135,7 +137,15 @@ $('list').onclick=e=>{const b=e.target.closest('[data-d]');if(b){const i=+b.data
 $('jl').onclick=e=>{const b=e.target.closest('[data-j]');if(b){jour=b.dataset.j;list();document.querySelector(`[data-j="${jour}"]`)?.focus({preventScroll:true})}};
 $('opts').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;const i=+o.dataset.o;if(!sel.includes(i)){sel.unshift(i);q[i]=1}else q[i]=Math.min(99,q[i]+1);$('pick').open=false;list();$('ps').focus({preventScroll:true})};
 document.querySelectorAll('[name=p]').forEach(r=>r.onchange=()=>{pay=r.value;list()});
-$('nom').oninput=$('msg').oninput=sum;
+$('nom').oninput=$('msg').oninput=()=>{if($('nom').value.trim())$('ne').hidden=true;sum()};
+// La commande est aussi enregistrée pour la liste des administrateurs. WhatsApp s'ouvre même si l'enregistrement échoue.
+const BASE='projects/sauces-1388e/databases/(default)/documents';let derniere='';
+const val=v=>v===null?{nullValue:null}:typeof v==='number'?{doubleValue:v}:typeof v==='string'?{stringValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(val)}}:{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,val(x)]))}};
+$('go').onclick=e=>{if(!sel.length)return;const nom=$('nom').value.trim();if(!nom){e.preventDefault();$('ne').hidden=false;$('nom').focus();return}
+const plats=sel.map(i=>({id:M.sauces[i].id||'',nom:M.sauces[i].nom,n:q[i],prix:ok(M.sauces[i][pay])?M.sauces[i][pay]:null})),d={etat:'nouvelle',jour,nom,msg:$('msg').value.trim(),paie:pay,total:plats.some(p=>p.prix===null)?null:plats.reduce((t,p)=>t+Math.round(p.prix*100)*p.n,0)/100,plats};
+const cle=JSON.stringify(d);if(cle===derniere)return;derniere=cle;
+const id=Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(36)).join('');
+fetch('https://firestore.googleapis.com/v1/'+BASE+':commit?key=AIzaSyD-lkyrFsxhLbbXULhW3uSD7yuu2sAWIwk',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({writes:[{update:{name:BASE+'/commandes/'+id,fields:val(d).mapValue.fields},updateTransforms:[{fieldPath:'cree',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})}).then(x=>{if(!x.ok)derniere=''}).catch(()=>{derniere=''})};
 const adresse=new URLSearchParams(location.search);
 const montre=()=>{const c=adresse.get('c');c?recap(c,adresse.get('p'),adresse.get('j')):list()};
 // Nouveau menu reçu : le client garde ce qu'il a déjà choisi.

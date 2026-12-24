@@ -1,6 +1,6 @@
 // Lien avec la base de données. Ces valeurs sont publiques : ce sont les règles Firestore qui protègent les données.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import { getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, runTransaction } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import { getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, runTransaction, updateDoc, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 export const app = initializeApp({
   apiKey: 'AIzaSyD-lkyrFsxhLbbXULhW3uSD7yuu2sAWIwk',
   authDomain: 'sauces-1388e.firebaseapp.com',
@@ -10,7 +10,7 @@ export const app = initializeApp({
 });
 export const db = getFirestore(app);
 export const menuRef = doc(db, 'site', 'menu');
-export { doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, runTransaction };
+export { doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, runTransaction, updateDoc, query, orderBy, limit };
 // Une photo de la base est notée « db:identifiant » dans le menu.
 const vues = new Map();
 export const photo = id => {

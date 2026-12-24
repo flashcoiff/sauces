@@ -59,13 +59,23 @@ header{padding-bottom:28px}main{margin-top:0;padding-top:20px}.ed h2{font-size:2
 .bar .go{border:0;flex:none}.light{background:transparent;color:var(--ink);border:2px solid var(--line)}
 main>#form>h2{font-size:26px;margin:30px 0 4px}main>#form>h2:first-child{margin-top:0}
 .ed img[src=""]{display:none}.del,.light{min-height:44px}summary{border:0;background:none;padding:0}details.ed summary,.plus-plat summary{cursor:pointer;font-weight:600;font-size:19px;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}summary::-webkit-details-marker{display:none}.plus-plat{border:2px dashed var(--line);border-radius:14px;padding:4px 14px;margin-top:10px}.plus-plat[open]{padding-bottom:14px}.plus-plat summary{font-size:17px}.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px}.choix .chk{margin:6px 0;min-height:36px;font-weight:400}
+nav{max-width:820px;margin:16px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}nav[hidden]{display:none}
+nav button{background:transparent;color:var(--ink);border:2px solid var(--line)}nav button[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}nav a{color:var(--ink);min-height:44px;display:flex;align-items:center;padding:0 4px}
+#nb{background:var(--hot);color:#fff;border-radius:99px;padding:2px 9px;font-size:15px;margin-left:4px}
+#cmd h2{font-size:26px;margin:26px 0 8px}#cl>h2:first-child{margin-top:0}
+.faire{background:var(--top);color:#fff;border-radius:18px;padding:14px 16px}.faire b{display:block;margin-bottom:4px}.faire ul{margin:0;padding:0;list-style:none;font-size:19px}
+.co h3{margin:0;font-size:22px;overflow-wrap:anywhere}.co .haut{display:flex;justify-content:space-between;gap:12px;align-items:start}.co .etat{flex:none;font-weight:600;font-size:15px;border-radius:99px;padding:3px 11px;border:2px solid var(--line)}.co .etat.nouvelle{background:var(--hot);border-color:var(--hot);color:#fff}
+.co ul{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}.co li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center}.co li img,.co li i{width:56px;height:44px;object-fit:cover;border-radius:8px;display:block;margin:0;background:var(--line)}
+.co .msg{margin:10px 0 0;padding:10px 12px;background:var(--bg);border-radius:10px;overflow-wrap:anywhere}
 </style></head><body>
-<header><h1>Administration</h1><p>Jours de préparation, prix, photos et sauces.</p></header>
+<header><h1>Administration</h1><p>Commandes des clients, jours de préparation et menu.</p></header>
 <main id="login" hidden>
  <p id="le" role="alert" style="font-size:18px">Entrez avec votre compte Google.</p>
  <div class="row"><button type="button" id="entrer">Continuer avec Google</button><button type="button" id="autre" class="light" hidden>Changer de compte</button></div>
  <p class="hint" style="margin-top:14px">Seules les personnes autorisées peuvent modifier le site.</p>
 </main>
+<nav id="onglets" hidden aria-label="Sections"><button type="button" data-o="cmd">Commandes <span id="nb" hidden></span></button><button type="button" data-o="ed">Menu et jours</button><a href="./" target="_blank" rel="noopener">Voir la page client</a></nav>
+<main id="cmd" hidden><p id="ce" role="status" class="hint"></p><div id="cl"></div></main>
 <main id="ed" hidden>
  <div id="form"></div>
  <div class="row"><button type="button" id="add">Ajouter un plat</button></div>
@@ -75,12 +85,12 @@ main>#form>h2{font-size:26px;margin:30px 0 4px}main>#form>h2:first-child{margin-
 </main>
 <div class="bar" id="bar" hidden><div><p style="margin:0" id="st" role="status">Aucun changement</p><button type="button" class="go" id="save" disabled>Enregistrer</button></div></div>
 <script type="module">
-import { app, db, menuRef, doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, runTransaction, photo } from './base.js';
+import { app, db, menuRef, doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, runTransaction, updateDoc, query, orderBy, limit, photo } from './base.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PROPRIO='komaramoussa9@gmail.com',auth=getAuth(app);auth.languageCode='fr';
-let M,rev=0,neuf=new Map(),vues=new Map(),sale=false,enreg=false,arret=null;
+let M,rev=0,neuf=new Map(),vues=new Map(),sale=false,enreg=false,arret=null,arretC=null,onglet='cmd',entre=false,C=[],sur='';
 const copie=x=>JSON.parse(JSON.stringify(x));
 const idPhoto=s=>/^db:([\w-]+)$/.exec(s.photo||'')?.[1];
 const why=e=>e.message==='conflit'?'Quelqu’un d’autre a changé le menu entre-temps. Rechargez la page, puis refaites vos changements.':e.code==='permission-denied'?'Ce compte n’a pas le droit de modifier le site.':'Pas de réponse. Vérifiez la connexion et réessayez.';
@@ -95,18 +105,28 @@ const jform=()=>`<h2>Jours de préparation</h2><p class="hint">Les clients voien
 const form=()=>{$('form').innerHTML=jform()+inp('e-titre','Titre de la page',M.titre)+inp('e-whatsapp','Numéro WhatsApp qui reçoit les commandes',M.whatsapp,'inputmode="tel"')+inp('e-supplementSquare','Supplément Square par sauce ($)',M.supplementSquare??0,'inputmode="decimal"')+inp('e-lienSquare','Lien de paiement Square (facultatif)',M.lienSquare,'inputmode="url" placeholder="https://"')+'<h2>Tous les plats</h2><p class="hint">Touchez un plat pour changer son nom, son prix ou sa photo.</p>'+M.sauces.map((s,i)=>`<details class="ed plat" data-plat="${esc(s.id)}" ${ouverts.has(s.id)?'open':''}><summary><span id="t-${i}"></span></summary>${inp(`s-${i}-nom`,'Nom du plat',s.nom)}${inp(`s-${i}-cash`,'Prix cash ($)',s.cash,'inputmode="decimal"')}<p class="hint" id="h-${i}" style="margin-top:6px"></p>${inp(`s-${i}-format`,'Format (facultatif)',s.format,'placeholder="Ex. : plat de 1 litre"')}${src(s)||idPhoto(s)?`<img src="${esc(src(s))}" data-img="${idPhoto(s)||''}" alt="Photo actuelle">`:'<p class="hint" style="margin-top:12px">Pas de photo : la page montre un dessin.</p>'}<label class="f">${src(s)||idPhoto(s)?'Changer la photo':'Ajouter une photo'}<input type="file" accept="image/*" id="s-${i}-photo"></label><label class="chk"><input type="checkbox" id="s-${i}-dispo" ${s.dispo===false?'':'checked'}>Disponible (visible pour les clients)</label><div class="row">${src(s)||idPhoto(s)?`<button type="button" class="light" data-nophoto="${i}">Retirer la photo</button>`:''}<button type="button" class="del" data-del="${i}">Retirer ce plat</button></div></details>`).join('');hints()};
 const mark=()=>{sale=true;$('save').disabled=false;$('st').textContent='Changements non enregistrés'};
 const prendre=m=>{M=copie(m);rev=M.rev||0;M.jours=(M.jours||[]).filter(j=>j.date>=auj()).map(j=>({...j,sauces:j.sauces||[]}));neuf=new Map();form();
-for(const s of M.sauces){const id=idPhoto(s);if(id&&!vues.has(id))photo(id).then(v=>{if(!v)return;vues.set(id,v);const i=document.querySelector(`[data-img="${id}"]`);if(i)i.src=v})}};
-const login=(t,autre)=>{$('ed').hidden=$('bar').hidden=true;$('login').hidden=false;$('le').textContent=t;$('autre').hidden=!autre;$('entrer').hidden=!!autre};
+for(const s of M.sauces){const id=idPhoto(s);if(id&&!vues.has(id))photo(id).then(v=>{if(!v)return;vues.set(id,v);commandes();const i=document.querySelector(`[data-img="${id}"]`);if(i)i.src=v})}};
+const affiche=()=>{$('onglets').hidden=!entre;$('cmd').hidden=!entre||onglet!=='cmd';$('ed').hidden=$('bar').hidden=!entre||onglet!=='ed';document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===onglet))};
+$('onglets').onclick=e=>{const b=e.target.closest('[data-o]');if(b){onglet=b.dataset.o;affiche();scrollTo(0,0)}};
+const ETATS={nouvelle:'Nouvelle',confirmee:'Confirmée',remise:'Remise'};
+const heure=t=>t?.toDate?new Intl.DateTimeFormat('fr-CA',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(t.toDate()):'à l’instant';
+const carte=c=>{const e=ETATS[c.etat]?c.etat:'nouvelle';return `<div class="ed co"><div class="haut"><div><h3>${esc(c.nom||'Sans nom')}</h3><p class="hint">Reçue ${esc(heure(c.cree))}</p></div><span class="etat ${e}">${ETATS[e]}</span></div><ul>${(c.plats||[]).map(p=>{const s=M?.sauces.find(x=>x.id===p.id),u=s&&src(s);return `<li>${u?`<img src="${esc(u)}" alt="">`:'<i></i>'}<span>${esc(p.n)} x ${esc(p.nom)}</span><span>${typeof p.prix==='number'?fm(p.prix*p.n):''}</span></li>`}).join('')}</ul><b>Total : ${fm(c.total)}, ${c.paie==='square'?'Square':'cash'}</b>${c.msg?`<p class="msg">${esc(c.msg)}</p>`:''}<div class="row">${e==='nouvelle'?`<button type="button" data-c="${esc(c.id)}" data-e="confirmee">Confirmer</button>`:''}${e!=='remise'?`<button type="button" class="light" data-c="${esc(c.id)}" data-e="remise">Remise au client</button>`:`<button type="button" class="light" data-c="${esc(c.id)}" data-e="confirmee">Remettre dans la liste</button>`}<button type="button" class="${sur===c.id?'del':'light'}" data-c="${esc(c.id)}" data-e="suppr">${sur===c.id?'Oui, supprimer':'Supprimer'}</button></div></div>`};
+const commandes=()=>{const n=C.filter(c=>c.etat==='nouvelle').length;$('nb').hidden=!n;$('nb').textContent=n;document.title=(n?`(${n}) `:'')+'Administration des sauces';
+const vif=C.filter(c=>c.etat!=='remise'),fini=C.filter(c=>c.etat==='remise'),J=[...new Set(vif.map(c=>c.jour||''))].sort();
+$('cl').innerHTML=(vif.length?J.map(j=>{const L=vif.filter(c=>(c.jour||'')===j),T=new Map();for(const c of L)for(const p of c.plats||[])T.set(p.nom,(T.get(p.nom)||0)+(+p.n||0));return `<h2>${/^\d{4}-\d\d-\d\d$/.test(j)?esc(jourLong(j)):'Sans date'}</h2><div class="faire"><b>À préparer (${L.length} commande${L.length>1?'s':''})</b><ul>${[...T].map(([k,v])=>`<li>${v} x ${esc(k)}</li>`).join('')}</ul></div>${L.map(carte).join('')}`}).join(''):'<h2>Pas de commande en attente</h2><p class="hint">Quand un client appuie sur « Envoyer sur WhatsApp », sa commande apparaît ici toute seule.</p>')+(fini.length?`<details class="ed" id="fini" ${$('fini')?.open?'open':''}><summary>Commandes remises (${fini.length})</summary>${fini.map(carte).join('')}</details>`:'')};
+$('cl').onclick=async e=>{const{c,e:x}=e.target.dataset;if(!c)return;if(x==='suppr'&&sur!==c){sur=c;commandes();return}sur='';$('ce').textContent='';try{x==='suppr'?await deleteDoc(doc(db,'commandes',c)):await updateDoc(doc(db,'commandes',c),{etat:x})}catch(y){$('ce').textContent=why(y)}commandes()};
+const ecoute=()=>{arretC=onSnapshot(query(collection(db,'commandes'),orderBy('cree','desc'),limit(300)),d=>{C=d.docs.map(x=>({...x.data(),id:x.id}));commandes()},x=>{$('ce').textContent=why(x)})};
+const login=(t,autre)=>{entre=false;affiche();$('login').hidden=false;$('le').textContent=t;$('autre').hidden=!autre;$('entrer').hidden=!!autre};
 const equipe=async()=>{const l=await getDocs(collection(db,'admins'));$('gens').innerHTML=l.docs.map(d=>`<div class="ed" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><b style="overflow-wrap:anywhere">${esc(d.id)}</b><button type="button" class="del" data-qui="${esc(d.id)}">Retirer</button></div>`).join('')};
 $('af').onsubmit=async e=>{e.preventDefault();const m=$('qui').value.trim().toLowerCase();if(m.includes('/'))return;$('es').textContent='Un instant…';try{await setDoc(doc(db,'admins',m),{depuis:auj()});$('qui').value='';$('es').textContent=m+' peut maintenant modifier le site.';await equipe()}catch(x){$('es').textContent=why(x)}};
 $('gens').onclick=async e=>{const m=e.target.dataset.qui;if(!m)return;try{await deleteDoc(doc(db,'admins',m));$('es').textContent=m+' n’a plus accès.';await equipe()}catch(x){$('es').textContent=why(x)}};
 $('entrer').onclick=async()=>{$('le').textContent='Choisissez votre compte dans la fenêtre Google.';try{const g=new GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,g)}catch(x){login(x.code==='auth/popup-blocked'?'Le navigateur a bloqué la fenêtre Google. Autorisez-la, puis réessayez.':/closed|cancelled/.test(x.code||'')?'Entrez avec votre compte Google.':'La connexion n’a pas marché. Ouvrez cette page dans Chrome ou Safari, puis réessayez.')}};
 $('autre').onclick=()=>signOut(auth);
-onAuthStateChanged(auth,async u=>{arret?.();arret=null;if(!u)return login('Entrez avec votre compte Google.');
+onAuthStateChanged(auth,async u=>{arret?.();arretC?.();arret=arretC=null;C=[];if(!u)return login('Entrez avec votre compte Google.');
 const moi=(u.email||'').toLowerCase(),chef=moi===PROPRIO;try{
 if(!chef&&!(await getDoc(doc(db,'admins',moi))).exists())return login(moi+' n’a pas encore accès. Demandez à être ajouté, ou changez de compte.',true);
-arret=onSnapshot(menuRef,async d=>{if(enreg||d.metadata.hasPendingWrites)return;const m=d.exists()?d.data():await(await fetch('menu.json',{cache:'no-cache'})).json();if(sale){if((m.rev||0)!==rev)$('st').textContent=why(new Error('conflit'));return}
-prendre(m);$('login').hidden=true;$('ed').hidden=$('bar').hidden=false},x=>login(why(x),true));
+ecoute();arret=onSnapshot(menuRef,async d=>{if(enreg||d.metadata.hasPendingWrites)return;const m=d.exists()?d.data():await(await fetch('menu.json',{cache:'no-cache'})).json();if(sale){if((m.rev||0)!==rev)$('st').textContent=why(new Error('conflit'));return}
+prendre(m);$('login').hidden=true;entre=true;affiche();commandes()},x=>login(why(x),true));
 $('equipe').hidden=!chef;if(chef)await equipe()}catch(x){login(why(x),true)}});
 $('form').oninput=e=>{if(e.target.type==='file'||e.target.id.startsWith('n-'))return;const k=e.target.id.split('-'),v=e.target.value,num=()=>nombre(v);
  if(k[0]==='j'){const j=M.jours[k[1]],s=M.sauces[k[3]];if(k[2]==='x')j.sauces=e.target.checked?[...new Set([...j.sauces,s.id])]:j.sauces.filter(x=>x!==s.id);else j[k[2]]=k[2]==='complet'?e.target.checked:v}
