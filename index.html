@@ -7,7 +7,7 @@
 <meta property="og:description" content="Choisissez vos plats et envoyez votre commande sur WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://flashcoiff.github.io/sauces/">
-<meta property="og:image" content="https://flashcoiff.github.io/sauces/apercu.png?v=7">
+<meta property="og:image" content="https://flashcoiff.github.io/sauces/apercu.jpg?v=12">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Tinos:wght@400;700&display=swap">
 <style>
@@ -54,13 +54,14 @@ button,.go{font:600 19px/1.2 "Times New Roman",Times,Tinos,serif;min-height:48px
 .f input,.f textarea{display:block;width:100%;margin-top:4px;font-family:inherit;font-size:16px;line-height:1.4;padding:12px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .note{background:#ffd65c;color:#2b2100;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:16px}
 .mode{font-size:19px;text-align:right}
-header{background:#060504;text-align:center;padding-top:16px}#logo{display:block;width:min(76vw,300px);height:auto;margin:0 auto 10px;border-radius:20px}#logo.petit{width:150px}.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header{background:#060504;text-align:center;padding-top:16px}.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pick.dates{padding-bottom:16px}
-.dates button{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:12px 14px;margin-top:8px;font-weight:400}
-.dates button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
-.dates b{display:flex;justify-content:space-between;gap:10px;font-size:19px;line-height:1.25}.dates b i{font-style:normal;font-size:16px;color:var(--hot);flex:none}
-.dates span{display:block;font-size:16px;line-height:1.35;margin-top:4px}.dates .puces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px 18px;margin-top:9px}.dates .puces span{margin:0;font-size:19px;color:var(--ink);padding-left:24px;position:relative}.puces span::before{content:"";position:absolute;left:3px;top:.42em;width:9px;height:9px;background:#777;border:0;transform:rotate(45deg);border-radius:2px}.dates .puces+span{color:var(--soft);font-size:17px;font-style:italic;margin-top:10px}
-.dates button:disabled{cursor:default;opacity:.65}
+.jour{background:var(--bg);border:2px solid var(--line);border-radius:14px;margin-top:8px;overflow:hidden}.jour.pris{border-color:var(--hot)}.jour.plein{opacity:.65}
+.jour button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 14px;background:none;color:var(--ink);text-align:left;font-weight:400;border-radius:12px}
+.jour button b{flex:1}.jour i{font-style:normal;font-weight:700;font-size:16px;color:var(--hot);flex:none}
+.jour button::after{content:"";width:9px;height:9px;flex:none;border:solid var(--hot);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}.jour button[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.puces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px 18px;padding:2px 14px 13px}.puces span{padding-left:22px;position:relative}.puces span::before{content:"";position:absolute;left:2px;top:.45em;width:9px;height:9px;background:#777;transform:rotate(45deg);border-radius:2px}
+.note-j{margin:0;padding:0 14px 12px;color:var(--soft);font-size:17px;font-style:italic}
 .nb{font-size:22px;font-weight:800;margin:6px 0 4px}
 .bar{position:fixed;inset:auto 0 0;background:var(--top);color:#fff;padding:12px 16px}
 .bar>div{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -71,7 +72,7 @@ header{background:#060504;text-align:center;padding-top:16px}#logo{display:block
 .chk{display:flex;gap:10px;align-items:center;margin:14px 0;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.del{background:#a52a12}
 #g{padding-top:92px}#g h2{font-size:28px}#out{min-height:180px;font:14px/1.4 monospace}
-h1,h2,h3,.dates b,.mode{font-family:Lobster,"Times New Roman",Tinos,serif;font-weight:400;letter-spacing:.01em}h2,.pick h2{font-size:27px}h3{font-size:25px}.dates b{font-size:23px}.dates b i{font-family:"Times New Roman",Tinos,serif;font-weight:700}
+h1,h2,h3,.dates b,.mode{font-family:Lobster,"Times New Roman",Tinos,serif;font-weight:400;letter-spacing:.01em}h2,.pick h2{font-size:27px}h3{font-size:25px}.dates b{font-size:19px}.dates h2{font-size:24px}
 /* Thème noir et or */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0b0a08;--card:#1d1913;--ink:#f7eeda;--soft:#cdbd94;--line:#7a6636;--top:#000;--hot:#d9a02c}
 body{background:#0b0a08 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23d9a532%27%20stroke-opacity%3D%27.16%27%20stroke-width%3D%271.5%27%3E%3Cpath%20d%3D%27M32%204l28%2028-28%2028L4%2032z%27/%3E%3Cpath%20d%3D%27M32%2018l14%2014-14%2014-14-14z%27/%3E%3C/g%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%273%27%20fill%3D%27%23d9a532%27%20fill-opacity%3D%27.16%27/%3E%3C/svg%3E")}
@@ -79,8 +80,14 @@ header{border-bottom:2px solid #d9a532}.bar{border-top:1px solid #7a6636}
 .plus,.go{color:#1a1204}.go{background:#e5b544}.qty button{border:2px solid #d9a02c}
 .pay label{background:var(--card)}.pay label:has(:checked){background:#2b2415}
 article{border:1px solid #3a301c}
+/* Le logo occupe tout le haut et se fond dans le noir, sans bord visible */
+header{padding:0 0 92px}header>#haut{max-width:none;margin:0 0 6px;overflow:hidden}
+#logo{display:block;width:100%;max-width:480px;height:auto;margin:0 auto;padding:8px 8px 0}
+header>p,header>h1{padding-inline:16px}
+#haut.petit #logo{max-width:210px}
+@media(min-width:481px){#logo{height:clamp(400px,36vw,520px);width:auto;max-width:none;position:relative;left:50%;transform:translateX(-50%);padding:0}#haut.petit #logo{height:230px;max-width:none}}
 </style></head><body>
-<header><img id="logo" src="logo.jpg" width="640" height="640" alt="Maff Food House, le goût qui rassemble"><h1 id="t" class="cache">Maff Food House</h1><p id="sub">Choisissez vos sauces, puis envoyez la commande sur WhatsApp.</p></header>
+<header><div id="haut"><picture><source media="(min-width:481px)" srcset="banniere.jpg" width="2400" height="620"><img id="logo" src="logo-rond.jpg" width="900" height="900" alt="Maff Food House, le goût qui rassemble"></picture></div><h1 id="t" class="cache">Maff Food House</h1><p id="sub">Choisissez vos sauces, puis envoyez la commande sur WhatsApp.</p></header>
 <main id="c">
  <p class="note" id="err" hidden></p>
  <div class="pick dates" id="dates" hidden><h2>Prochains jours de préparation</h2><p class="hint" id="jh"></p><div id="jl"></div></div>
@@ -102,9 +109,9 @@ article{border:1px solid #3a301c}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=11;
+const V=12;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
-let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='';
+let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='',ouvert='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
 const auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const jours=()=>(Array.isArray(M.jours)?M.jours:[]).filter(j=>/^\d{4}-\d\d-\d\d$/.test(j.date||'')&&j.date>=auj()).sort((a,b)=>a.date<b.date?-1:1);
@@ -123,13 +130,13 @@ const titre=()=>!M.titre||M.titre==='Sauces africaines maison'?'Maff Food House'
 const list=()=>{$('t').textContent=titre();$('t').classList.toggle('cache',titre()==='Maff Food House');const J=jours(),libre=J.filter(j=>!j.complet);
 if(!libre.some(j=>j.date===jour))jour=libre[0]?.date||'';const D=libre.find(j=>j.date===jour),plein=J.length&&!libre.length;
 const on=plein?[]:M.sauces.map((s,i)=>i).filter(i=>servi(D,M.sauces[i]));sel=sel.filter(i=>on.includes(i));q=q.map((v,i)=>sel.includes(i)?v:0);
-$('dates').hidden=!J.length;$('jh').textContent=libre.length>1?'Touchez le jour qui vous convient.':'';$('jh').hidden=libre.length<2;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom);return `<button type="button" data-j="${j.date}" aria-pressed="${j.date===jour}" ${j.complet?'disabled':''}><b>${esc(jourLong(j.date))}${j.complet?'<i>Complet</i>':j.date===jour?'<i>Jour choisi</i>':''}</b><span class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</span>${j.note?`<span>${esc(j.note)}</span>`:''}</button>`}).join('');
+$('dates').hidden=!J.length;$('jh').textContent=libre.length>1?'Touchez un jour pour le choisir et voir ses plats.':'Touchez le jour pour voir ses plats.';$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom),o=ouvert===j.date;return `<div class="jour${j.date===jour?' pris':''}${j.complet?' plein':''}"><button type="button" data-j="${j.date}" aria-expanded="${o}"><b>${esc(jourLong(j.date))}</b>${j.complet?'<i>Complet</i>':j.date===jour?'<i>Jour choisi</i>':''}</button>${o?`<div class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${j.note?`<p class="note-j">${esc(j.note)}</p>`:''}`:''}</div>`}).join('');
 $('pick').parentNode.hidden=plein;
 $('pl').textContent=sel.length?'Ajouter une autre sauce':'Sélectionnez votre sauce';
 $('ps').textContent=sel.length?'Choisir une autre sauce':'Appuyez pour voir les sauces';
 $('opts').innerHTML=on.map(i=>{const s=M.sauces[i];return `<button type="button" id="o${i}" data-o="${i}">${pic(s)?`<img src="${esc(pic(s))}" alt="" loading="lazy">`:bowl(i)}<span><b>${esc(s.nom)}</b><span>${fm(s.cash)} cash, ${fm(s.square)} Square</span></span></button>`}).join('');
 $('list').innerHTML=sel.length?sel.map(i=>{const s=M.sauces[i];return `<article>${pic(s)?`<img src="${esc(pic(s))}" alt="" loading="lazy">`:bowl(i)}<h2>${esc(s.nom)}</h2>${s.format?`<p class="fmt">${esc(s.format)}</p>`:''}<div class="prices"><span><b>${fm(s.cash)}</b>cash</span><span><b>${fm(s.square)}</b>Square</span></div><div class="qty"><button type="button" id="m${i}" data-i="${i}" data-d="-1" aria-label="Enlever ${esc(s.nom)}">−</button><output id="q${i}"></output><button type="button" class="plus" id="a${i}" data-i="${i}" data-d="1" aria-label="Ajouter ${esc(s.nom)}">+</button></div></article>`}).join(''):'';sum()};
-const recap=(c,p,j)=>{document.title='Commande en images';$('t').textContent='Commande en images';$('t').classList.remove('cache');$('logo').classList.add('petit');$('sub').textContent=/^\d{4}-\d\d-\d\d$/.test(j||'')?'Pour le '+jourLong(j).toLowerCase():'Les sauces choisies par le client.';
+const recap=(c,p,j)=>{document.title='Commande en images';$('t').textContent='Commande en images';$('t').classList.remove('cache');$('haut').classList.add('petit');$('sub').textContent=/^\d{4}-\d\d-\d\d$/.test(j||'')?'Pour le '+jourLong(j).toLowerCase():'Les sauces choisies par le client.';
 p=p==='square'?'square':'cash';const L=c.split('_').map(x=>/^([a-z0-9]+)-(\d{1,2})(?:-(\d+(?:\.\d{1,2})?))?$/.exec(x)).filter(Boolean);let C=0,N=0,unk=false;
 $('c').innerHTML='<div id="list">'+L.map(([,id,n,u])=>{const i=M.sauces.findIndex(s=>s.id===id),s=M.sauces[i],v=u!==undefined?+u:s?.[p];n=+n;N+=n;if(ok(v))C+=Math.round(v*100)*n;else unk=true;
 return `<article>${!s?'':pic(s)?`<img src="${esc(pic(s))}" alt="">`:bowl(i)}<h2>${s?esc(s.nom):'Sauce retirée du menu'}</h2><p class="nb">${ok(v)?`${n} x ${fm(v)} = ${fm(Math.round(v*100)*n/100)}`:`Quantité : ${n}, prix à confirmer`}</p></article>`}).join('')+'</div>';
@@ -146,7 +153,7 @@ const sum=()=>{let n=0,c=0,unk=false,L=[];
  const nom=$('nom').value.trim(),m=$('msg').value.trim();
  a.href='https://wa.me/'+tel()+'?text='+encodeURIComponent([jour?`Bonjour ! Je voudrais commander pour le ${jourLong(jour).toLowerCase()} :`:'Bonjour ! Je voudrais commander :',...L,'',`Total : ${T}`,`Paiement : ${P}`,'',location.origin+location.pathname.replace(/[^/]*$/,'')+'?c='+M.sauces.map((s,i)=>q[i]&&s.id?s.id+'-'+q[i]+(ok(s[pay])?'-'+s[pay]:''):'').filter(Boolean).join('_')+'&p='+pay+(jour?'&j='+jour:''),pay==='square'&&link?link:null,nom?`Nom : ${nom}`:null,m?`Message : ${m}`:null].filter(x=>x!==null).join('\n'))};
 $('list').onclick=e=>{const b=e.target.closest('[data-d]');if(b){const i=+b.dataset.i;q[i]=Math.max(0,Math.min(99,q[i]+ +b.dataset.d));if(q[i])sum();else{sel=sel.filter(x=>x!==i);list()}}};
-$('jl').onclick=e=>{const b=e.target.closest('[data-j]');if(b){jour=b.dataset.j;list();document.querySelector(`[data-j="${jour}"]`)?.focus({preventScroll:true})}};
+$('jl').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const d=b.dataset.j;ouvert=ouvert===d?'':d;if(ouvert&&!jours().find(j=>j.date===d)?.complet)jour=d;list();document.querySelector(`[data-j="${d}"]`)?.focus({preventScroll:true})};
 $('opts').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;const i=+o.dataset.o;if(!sel.includes(i)){sel.unshift(i);q[i]=1}else q[i]=Math.min(99,q[i]+1);$('pick').open=false;list();$('ps').focus({preventScroll:true})};
 document.querySelectorAll('[name=p]').forEach(r=>r.onchange=()=>{pay=r.value;list()});
 $('nom').oninput=$('msg').oninput=()=>{if($('nom').value.trim())$('ne').hidden=true;sum()};
