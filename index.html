@@ -96,13 +96,12 @@ html,body,body *{touch-action:manipulation}
 .lg img,.lg svg,.lg i{width:96px;height:76px;object-fit:cover;border-radius:10px;display:block;margin:0}.lg i{background:var(--line)}.lg b{font-size:20px;line-height:1.2}.lg .nb{font-size:19px;margin:4px 0 0}
 .qui{margin:0 0 26px;font-size:18px;color:var(--soft)}.qui b{display:block;font-size:26px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
 .mot{margin-top:14px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.mot p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.ligne-r{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;min-height:48px}.ligne-r[hidden]{display:none}.ligne-r input{width:28px;height:28px;margin:0;flex:none;accent-color:var(--hot)}.ligne-r input:not(:checked){appearance:none;border:2px solid var(--hot);border-radius:5px}#rapide.pris .ligne-r{border-color:var(--hot)}
 </style></head><body>
 <header><div id="haut"><picture><source media="(min-width:481px)" srcset="banniere.jpg?v=17" width="2400" height="620"><img id="logo" src="banniere-tel.jpg?v=18" width="1240" height="620" alt="Maff Food House, le goût qui rassemble"></picture></div><h1 id="t" class="cache">Maff Food House</h1><p id="sub">Choisissez vos sauces, puis envoyez la commande sur WhatsApp.</p></header>
 <main id="c">
  <p class="note" id="err" hidden></p>
  <div class="pick dates" id="dates" hidden><h2>Prochains jours de préparation</h2><p class="hint" id="jh"></p><div id="jl"></div><p id="je" role="alert" class="alerte" hidden></p></div>
- <div class="pick dates" id="rapide" hidden><h2>Demande de sauce rapide</h2><p class="hint" id="rh"></p><label class="jour ligne-r" id="rl"><input type="checkbox" id="rc"><b>Faire une demande</b></label></div>
+ <div class="pick dates" id="rapide" hidden><h2>Demande de sauce rapide</h2><p class="hint" style="margin-bottom:0">Vous pouvez quand même demander vos sauces. On vous répond sur WhatsApp pour dire si c’est possible et quand.</p></div>
  <div class="pick"><h2 id="pl">Sélectionnez vos sauces</h2><details id="pick"><summary id="ps"></summary><div id="opts"></div></details></div>
  <h3 id="ph">Paiement</h3>
  <fieldset class="pay" aria-labelledby="ph">
@@ -120,9 +119,9 @@ html,body,body *{touch-action:manipulation}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=23;
+const V=24;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
-let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='',ouvert='',dem=false;
+let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='',ouvert='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
 const auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const jours=()=>(Array.isArray(M.jours)?M.jours:[]).filter(j=>/^\d{4}-\d\d-\d\d$/.test(j.date||'')&&j.date>=auj()).sort((a,b)=>a.date<b.date?-1:1);
@@ -140,13 +139,12 @@ return `<svg viewBox="0 0 220 170" aria-hidden="true"><ellipse cx="110" cy="158"
 const titre=()=>!M.titre||M.titre==='Sauces africaines maison'?'Maff Food House':M.titre;
 const list=()=>{$('t').textContent=titre();$('t').classList.toggle('cache',titre()==='Maff Food House');const J=jours(),libre=J.filter(j=>!j.complet);
 if(!libre.some(j=>j.date===jour))jour='';const D=libre.find(j=>j.date===jour),plein=J.length&&!libre.length;
-// Demande rapide : hors des jours publiés. C'est la seule possibilité quand aucun jour n'est ouvert.
-const sansJour=!libre.length;if(jour)dem=false;const attend=!sansJour&&!jour&&!dem;
-$('rapide').hidden=false;$('rapide').classList.toggle('pris',sansJour||dem);$('rl').hidden=sansJour;$('rc').checked=dem;
-$('rh').textContent=(sansJour?'Vous pouvez quand même demander vos sauces.':'Aucun jour ne vous convient ? Demandez vos sauces pour un autre moment.')+' On vous répond sur WhatsApp pour dire si c’est possible et quand.';
-$('msg').placeholder=sansJour||dem?'Ex. : je la voudrais samedi soir':'Ex. : je passe samedi vers 15 h';$('go').textContent=sansJour||dem?'Envoyer la demande':'Envoyer sur WhatsApp';
+// Demande rapide : seulement quand aucun jour n'est affiché.
+const attend=J.length&&!jour,vide=!J.length;
+$('rapide').hidden=!vide;$('msg').placeholder=vide?'Ex. : je la voudrais samedi soir':'Ex. : je passe samedi vers 15 h';$('go').textContent=vide?'Envoyer la demande':'Envoyer sur WhatsApp';
 const on=attend?M.sauces.map((s,i)=>i).filter(i=>libre.some(j=>servi(j,M.sauces[i]))):M.sauces.map((s,i)=>i).filter(i=>servi(D,M.sauces[i]));sel=sel.filter(i=>on.includes(i));q=q.map((v,i)=>sel.includes(i)?v:0);
-$('dates').hidden=false;$('jh').textContent=!J.length?(M.rev===undefined?'Les jours ne s’affichent pas en ce moment. Demandez-les sur WhatsApp.':'Aucun jour pour le moment.'):plein?'Toutes les dates sont complètes pour le moment.':'Cochez le jour où vous voulez vos plats.';if(jour||sansJour||dem)$('je').hidden=true;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom),o=ouvert===j.date;return `<div class="jour${j.date===jour?' pris':''}${j.complet?' plein':''}"><div class="ligne"><label class="case"><input type="checkbox" data-cj="${j.date}" ${j.date===jour?'checked':''} ${j.complet?'disabled':''}><span class="cache">Choisir le ${esc(jourLong(j.date).toLowerCase())}</span></label><button type="button" data-j="${j.date}" aria-expanded="${o}"><b>${esc(jourLong(j.date))}${!j.complet&&Date.now()-j.ajoute<2592e5?'<em>Nouveau</em>':''}</b>${j.complet?'<i>Complet</i>':'<i class="voir">(voir sauces)</i>'}</button></div>${o?`<div class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${j.note?`<p class="note-j">${esc(j.note)}</p>`:''}`:''}</div>`}).join('');
+$('dates').hidden=false;$('jh').textContent=!J.length?(M.rev===undefined?'Les jours ne s’affichent pas en ce moment. Demandez-les sur WhatsApp.':'Aucun jour pour le moment.'):plein?'Toutes les dates sont complètes pour le moment.':'Cochez le jour où vous voulez vos plats.';if(jour||vide)$('je').hidden=true;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom),o=ouvert===j.date;return `<div class="jour${j.date===jour?' pris':''}${j.complet?' plein':''}"><div class="ligne"><label class="case"><input type="checkbox" data-cj="${j.date}" ${j.date===jour?'checked':''} ${j.complet?'disabled':''}><span class="cache">Choisir le ${esc(jourLong(j.date).toLowerCase())}</span></label><button type="button" data-j="${j.date}" aria-expanded="${o}"><b>${esc(jourLong(j.date))}${!j.complet&&Date.now()-j.ajoute<2592e5?'<em>Nouveau</em>':''}</b>${j.complet?'<i>Complet</i>':'<i class="voir">(voir sauces)</i>'}</button></div>${o?`<div class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${j.note?`<p class="note-j">${esc(j.note)}</p>`:''}`:''}</div>`}).join('');
+$('pick').parentNode.hidden=plein;
 $('ps').textContent=sel.length?M.sauces.map((s,i)=>sel.includes(i)?q[i]+' x '+s.nom:'').filter(Boolean).join(', '):'Appuyez pour voir les sauces';
 $('opts').innerHTML=on.map(i=>{const s=M.sauces[i],c=sel.includes(i);return `<div class="plat${c?' pris':''}" id="p${i}"><label>${pic(s)?`<img src="${esc(pic(s))}" alt="">`:bowl(i)}<span><b>${esc(s.nom)}</b>${s.format?`<span>${esc(s.format)}</span>`:''}<span>${fm(s.cash)} cash, ${fm(s.square)} Square</span></span><input type="checkbox" id="o${i}" data-o="${i}" ${c?'checked':''}></label>${c?`<div class="qty"><span>Quantité</span><button type="button" id="m${i}" data-i="${i}" data-d="-1" aria-label="Enlever ${esc(s.nom)}">−</button><output id="q${i}" aria-live="polite">${q[i]}</output><button type="button" class="plus" id="a${i}" data-i="${i}" data-d="1" aria-label="Ajouter ${esc(s.nom)}">+</button></div>`:''}</div>`}).join('');sum()};
 // Nom et message voyagent après le # : cette partie du lien n'est jamais envoyée au serveur du site.
@@ -168,8 +166,7 @@ const sum=()=>{let n=0,c=0,unk=false,L=[];
  if(!n){a.removeAttribute('href');return}
  const nom=$('nom').value.trim(),m=$('msg').value.trim();
  a.href='https://wa.me/'+tel()+'?text='+encodeURIComponent([jour?`Bonjour ! Je voudrais commander pour le ${jourLong(jour).toLowerCase()} :`:'Bonjour ! Je voudrais faire une demande de sauce rapide :',...L,'',`Total : ${T}`,`Paiement : ${P}`,'',location.origin+location.pathname.replace(/[^/]*$/,'')+'?c='+M.sauces.map((s,i)=>q[i]&&s.id?s.id+'-'+q[i]+(ok(s[pay])?'-'+s[pay]:''):'').filter(Boolean).join('_')+'&p='+pay+(jour?'&j='+jour:'')+(nom||m?'#'+coder([nom,m]):''),pay==='square'&&link?link:null,nom?`Nom : ${nom}`:null,m?`Message : ${m}`:null].filter(x=>x!==null).join('\n'))};
-$('jl').onchange=e=>{const d=e.target.dataset.cj;if(!d)return;const avant=sel.map(i=>M.sauces[i].nom);jour=e.target.checked?d:'';dem=false;list();const reste=sel.map(i=>M.sauces[i].nom),perdu=avant.filter(x=>!reste.includes(x));if(perdu.length){$('je').hidden=false;$('je').textContent='Pas préparé ce jour-là, donc retiré de la commande : '+perdu.join(', ')+'.'}document.querySelector(`[data-cj="${d}"]`)?.focus({preventScroll:true})};
-$('rc').onchange=e=>{dem=e.target.checked;if(dem)jour='';list()};
+$('jl').onchange=e=>{const d=e.target.dataset.cj;if(!d)return;const avant=sel.map(i=>M.sauces[i].nom);jour=e.target.checked?d:'';list();const reste=sel.map(i=>M.sauces[i].nom),perdu=avant.filter(x=>!reste.includes(x));if(perdu.length){$('je').hidden=false;$('je').textContent='Pas préparé ce jour-là, donc retiré de la commande : '+perdu.join(', ')+'.'}document.querySelector(`[data-cj="${d}"]`)?.focus({preventScroll:true})};
 $('jl').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const d=b.dataset.j;ouvert=ouvert===d?'':d;list();document.querySelector(`[data-j="${d}"]`)?.focus({preventScroll:true})};
 $('opts').onchange=e=>{const i=+e.target.dataset.o;if(e.target.checked){sel.push(i);q[i]=1}else{sel=sel.filter(x=>x!==i);q[i]=0}list();$('o'+i)?.focus({preventScroll:true})};
 $('opts').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=+b.dataset.i;q[i]=Math.max(0,Math.min(99,q[i]+ +b.dataset.d));if(!q[i]){sel=sel.filter(x=>x!==i);list();$('o'+i)?.focus({preventScroll:true})}else{sum();$('ps').textContent=M.sauces.map((s,i)=>sel.includes(i)?q[i]+' x '+s.nom:'').filter(Boolean).join(', ')}};
@@ -178,7 +175,7 @@ $('nom').oninput=$('msg').oninput=()=>{if($('nom').value.trim())$('ne').hidden=t
 // La commande est aussi enregistrée pour la liste des administrateurs. WhatsApp s'ouvre même si l'enregistrement échoue.
 const BASE='projects/sauces-1388e/databases/(default)/documents';let derniere='';
 const val=v=>v===null?{nullValue:null}:typeof v==='number'?{doubleValue:v}:typeof v==='string'?{stringValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(val)}}:{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,val(x)]))}};
-$('go').onclick=e=>{if(!sel.length)return;if(jours().some(j=>!j.complet)&&!jour&&!dem){e.preventDefault();$('je').hidden=false;$('je').textContent='Cochez votre jour, ou faites une demande rapide juste en dessous.';$('dates').scrollIntoView({behavior:'smooth',block:'center'});return}const nom=$('nom').value.trim();if(!nom){e.preventDefault();$('ne').hidden=false;$('nom').focus();return}
+$('go').onclick=e=>{if(!sel.length)return;if(jours().length&&!jour){e.preventDefault();$('je').hidden=false;$('je').textContent='Cochez votre jour pour envoyer la commande.';$('dates').scrollIntoView({behavior:'smooth',block:'center'});return}const nom=$('nom').value.trim();if(!nom){e.preventDefault();$('ne').hidden=false;$('nom').focus();return}
 const plats=sel.map(i=>({id:M.sauces[i].id||'',nom:M.sauces[i].nom,n:q[i],prix:ok(M.sauces[i][pay])?M.sauces[i][pay]:null})),d={etat:'nouvelle',jour,nom,msg:$('msg').value.trim(),paie:pay,total:plats.some(p=>p.prix===null)?null:plats.reduce((t,p)=>t+Math.round(p.prix*100)*p.n,0)/100,plats};
 const cle=JSON.stringify(d);if(cle===derniere)return;derniere=cle;
 const id=Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(36)).join('');
