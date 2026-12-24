@@ -72,11 +72,18 @@ header{background:#060504;text-align:center;padding-top:16px}#logo{display:block
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.del{background:#a52a12}
 #g{padding-top:92px}#g h2{font-size:28px}#out{min-height:180px;font:14px/1.4 monospace}
 h1,h2,h3,.dates b,.mode{font-family:Lobster,"Times New Roman",Tinos,serif;font-weight:400;letter-spacing:.01em}h2,.pick h2{font-size:27px}h3{font-size:25px}.dates b{font-size:23px}.dates b i{font-family:"Times New Roman",Tinos,serif;font-weight:700}
+/* Thème noir et or */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0b0a08;--card:#1d1913;--ink:#f7eeda;--soft:#cdbd94;--line:#7a6636;--top:#000;--hot:#d9a02c}
+body{background:#0b0a08 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23d9a532%27%20stroke-opacity%3D%27.16%27%20stroke-width%3D%271.5%27%3E%3Cpath%20d%3D%27M32%204l28%2028-28%2028L4%2032z%27/%3E%3Cpath%20d%3D%27M32%2018l14%2014-14%2014-14-14z%27/%3E%3C/g%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%273%27%20fill%3D%27%23d9a532%27%20fill-opacity%3D%27.16%27/%3E%3C/svg%3E")}
+header{border-bottom:2px solid #d9a532}.bar{border-top:1px solid #7a6636}
+.plus,.go{color:#1a1204}.go{background:#e5b544}.qty button{border:2px solid #d9a02c}
+.pay label{background:var(--card)}.pay label:has(:checked){background:#2b2415}
+article{border:1px solid #3a301c}
 </style></head><body>
 <header><img id="logo" src="logo.jpg" width="640" height="640" alt="Maff Food House, le goût qui rassemble"><h1 id="t" class="cache">Maff Food House</h1><p id="sub">Choisissez vos sauces, puis envoyez la commande sur WhatsApp.</p></header>
 <main id="c">
  <p class="note" id="err" hidden></p>
- <div class="pick dates" id="dates" hidden><h2>Prochains jours de préparation</h2><div id="jl"></div></div>
+ <div class="pick dates" id="dates" hidden><h2>Prochains jours de préparation</h2><p class="hint" id="jh"></p><div id="jl"></div></div>
  <div class="pick"><h2 id="pl">Sélectionnez votre sauce</h2><details id="pick"><summary id="ps"></summary><div id="opts"></div></details></div>
  <div id="list" aria-live="polite"></div>
  <h3 id="ph">Paiement</h3>
@@ -95,7 +102,7 @@ h1,h2,h3,.dates b,.mode{font-family:Lobster,"Times New Roman",Tinos,serif;font-w
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=9;
+const V=10;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
@@ -116,7 +123,7 @@ const titre=()=>!M.titre||M.titre==='Sauces africaines maison'?'Maff Food House'
 const list=()=>{$('t').textContent=titre();$('t').classList.toggle('cache',titre()==='Maff Food House');const J=jours(),libre=J.filter(j=>!j.complet);
 if(!libre.some(j=>j.date===jour))jour=libre[0]?.date||'';const D=libre.find(j=>j.date===jour),plein=J.length&&!libre.length;
 const on=plein?[]:M.sauces.map((s,i)=>i).filter(i=>servi(D,M.sauces[i]));sel=sel.filter(i=>on.includes(i));q=q.map((v,i)=>sel.includes(i)?v:0);
-$('dates').hidden=!J.length;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom);return `<button type="button" data-j="${j.date}" aria-pressed="${j.date===jour}" ${j.complet?'disabled':''}><b>${esc(jourLong(j.date))}${j.complet?'<i>Complet</i>':j.date===jour?'<i>Choisi</i>':''}</b><span class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</span>${j.note?`<span>${esc(j.note)}</span>`:''}</button>`}).join('');
+$('dates').hidden=!J.length;$('jh').textContent=libre.length>1?'Touchez le jour qui vous convient.':'';$('jh').hidden=libre.length<2;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom);return `<button type="button" data-j="${j.date}" aria-pressed="${j.date===jour}" ${j.complet?'disabled':''}><b>${esc(jourLong(j.date))}${j.complet?'<i>Complet</i>':j.date===jour?'<i>Jour choisi</i>':''}</b><span class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</span>${j.note?`<span>${esc(j.note)}</span>`:''}</button>`}).join('');
 $('pick').parentNode.hidden=plein;
 $('pl').textContent=sel.length?'Ajouter une autre sauce':'Sélectionnez votre sauce';
 $('ps').textContent=sel.length?'Choisir une autre sauce':'Appuyez pour voir les sauces';
