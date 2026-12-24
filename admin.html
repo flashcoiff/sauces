@@ -62,50 +62,67 @@ main>#form>h2{font-size:26px;margin:30px 0 4px}main>#form>h2:first-child{margin-
 </style></head><body>
 <header><h1>Administration</h1><p>Jours de préparation, prix, photos et sauces.</p></header>
 <main id="login" hidden>
- <form id="lf"><label class="f">Clé d’accès GitHub<input type="password" id="key" autocomplete="off" required></label>
- <p class="hint" style="margin-top:8px">La clé reste sur cet appareil. Sans elle, personne ne peut rien changer.</p>
- <div class="row"><button>Entrer</button></div></form><p id="le" class="hint" role="alert" style="margin-top:12px"></p>
+ <p id="le" role="alert" style="font-size:18px">Entrez avec votre compte Google.</p>
+ <div class="row"><button type="button" id="entrer">Continuer avec Google</button><button type="button" id="autre" class="light" hidden>Changer de compte</button></div>
+ <p class="hint" style="margin-top:14px">Seules les personnes autorisées peuvent modifier le site.</p>
 </main>
 <main id="ed" hidden>
  <div id="form"></div>
- <div class="row"><button type="button" id="add">Ajouter une sauce</button><button type="button" id="out" class="light">Se déconnecter</button></div>
+ <div class="row"><button type="button" id="add">Ajouter une sauce</button></div>
+ <section id="equipe" hidden><h2 style="font-size:26px;margin:34px 0 4px">Qui peut modifier le site</h2><p class="hint">Vous, et les personnes de cette liste. Elles entrent avec leur compte Google.</p><div id="gens"></div>
+ <form id="af"><label class="f">Adresse Gmail à autoriser<input type="email" id="qui" autocomplete="off" required></label><div class="row"><button>Autoriser</button></div></form><p id="es" class="hint" role="status" style="margin-top:8px"></p></section>
+ <div class="row" style="margin-top:34px"><button type="button" id="out" class="light">Se déconnecter</button></div>
 </main>
 <div class="bar" id="bar" hidden><div><p style="margin:0" id="st" role="status">Aucun changement</p><button type="button" class="go" id="save" disabled>Enregistrer</button></div></div>
-<script>
+<script type="module">
+import { app, db, menuRef, doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, runTransaction, photo } from './base.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const API='https://api.github.com/repos/flashcoiff/sauces/contents/',K='sauces-cle';
-let key='',M,sha,neuf=new Map(),sale=false;
-const get=()=>{try{return localStorage.getItem(K)||''}catch{return''}};
-const put=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch{}};
-const b64=t=>{const b=new TextEncoder().encode(t);let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s)};
-const un64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-const call=async(p,o={})=>{const r=await fetch(API+p,{cache:'no-store',...o,headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json'}});if(!r.ok)throw Object.assign(new Error,{code:r.status});return r.json()};
-const why=e=>e.code===401?'Cette clé n’est pas valide ou elle est expirée.':e.code===403||e.code===404?'Cette clé n’a pas le droit de modifier le dépôt « sauces ».':e.code===409||e.code===422?'Le menu a été changé ailleurs. Rechargez la page, puis refaites vos changements.':'Pas de réponse. Vérifiez la connexion et réessayez.';
-const src=s=>neuf.get(s)||(/^photos\/[\w-]+\.jpg$/.test(s.photo||'')?s.photo:'');
+const PROPRIO='komaramoussa9@gmail.com',auth=getAuth(app);auth.languageCode='fr';
+let M,rev=0,neuf=new Map(),vues=new Map(),sale=false,enreg=false,arret=null;
+const copie=x=>JSON.parse(JSON.stringify(x));
+const idPhoto=s=>/^db:([\w-]+)$/.exec(s.photo||'')?.[1];
+const why=e=>e.message==='conflit'?'Quelqu’un d’autre a changé le menu entre-temps. Rechargez la page, puis refaites vos changements.':e.code==='permission-denied'?'Ce compte n’a pas le droit de modifier le site.':'Pas de réponse. Vérifiez la connexion et réessayez.';
+const src=s=>neuf.get(s)||(/^photos\/[\w-]+\.jpg$/.test(s.photo||'')?s.photo:vues.get(idPhoto(s))||'');
 const inp=(id,l,v,x='')=>`<label class="f">${l}<input id="${id}" value="${esc(v)}" ${x}></label>`;
 const fm=v=>typeof v==='number'?new Intl.NumberFormat('fr-CA',{style:'currency',currency:'CAD',minimumFractionDigits:v%1?2:0}).format(v):'à confirmer';
 const hints=()=>{M.jours.forEach((j,i)=>{$('jh-'+i).textContent=j.date?jourLong(j.date):''});M.sauces.forEach((s,i)=>{$('h-'+i).textContent='Avec Square : '+fm(typeof s.cash==='number'?s.cash+(M.supplementSquare||0):null)})};
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
 const auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const jform=()=>`<h2>Jours de préparation</h2><p class="hint">Les clients voient ces dates et choisissent la leur. Les jours passés disparaissent tout seuls.</p>`+M.jours.map((j,i)=>`<div class="ed"><label class="f" style="margin-top:0">Date<input type="date" id="j-${i}-date" value="${esc(j.date)}" min="${auj()}"></label><p class="hint" id="jh-${i}" style="margin-top:6px"></p><p style="margin:14px 0 0;font-weight:600">Sauces au menu ce jour-là</p><p class="hint">Rien de coché : tout le menu est proposé.</p><div class="choix">${M.sauces.map((s,k)=>`<label class="chk"><input type="checkbox" id="j-${i}-x-${k}" ${j.sauces.includes(s.id)?'checked':''}>${esc(s.nom)}</label>`).join('')}</div>${inp(`j-${i}-note`,'Précision (facultatif)',j.note,'placeholder="Ex. : commandez avant vendredi 18 h"')}<label class="chk"><input type="checkbox" id="j-${i}-complet" ${j.complet?'checked':''}>Complet (plus de commandes pour ce jour)</label><button type="button" class="del" data-jdel="${i}">Retirer ce jour</button></div>`).join('')+'<div class="row"><button type="button" id="jadd">Ajouter un jour</button></div><h2>Réglages</h2>';
-const form=()=>{$('form').innerHTML=jform()+inp('e-titre','Titre de la page',M.titre)+inp('e-whatsapp','Numéro WhatsApp qui reçoit les commandes',M.whatsapp,'inputmode="tel"')+inp('e-supplementSquare','Supplément Square par sauce ($)',M.supplementSquare??0,'inputmode="decimal"')+inp('e-lienSquare','Lien de paiement Square (facultatif)',M.lienSquare,'inputmode="url" placeholder="https://"')+'<h2>Sauces</h2>'+M.sauces.map((s,i)=>`<div class="ed">${inp(`s-${i}-nom`,'Sauce',s.nom)}${inp(`s-${i}-cash`,'Prix cash ($)',s.cash,'inputmode="decimal"')}<p class="hint" id="h-${i}" style="margin-top:6px"></p>${inp(`s-${i}-format`,'Format (facultatif)',s.format,'placeholder="Ex. : plat de 1 litre"')}${src(s)?`<img src="${esc(src(s))}" alt="Photo actuelle">`:'<p class="hint" style="margin-top:12px">Pas de photo : la page montre un dessin.</p>'}<label class="f">${src(s)?'Changer la photo':'Ajouter une photo'}<input type="file" accept="image/*" id="s-${i}-photo"></label><label class="chk"><input type="checkbox" id="s-${i}-dispo" ${s.dispo===false?'':'checked'}>Disponible (visible pour les clients)</label><div class="row">${src(s)?`<button type="button" class="light" data-nophoto="${i}">Retirer la photo</button>`:''}<button type="button" class="del" data-del="${i}">Retirer cette sauce</button></div></div>`).join('');hints()};
+const form=()=>{$('form').innerHTML=jform()+inp('e-titre','Titre de la page',M.titre)+inp('e-whatsapp','Numéro WhatsApp qui reçoit les commandes',M.whatsapp,'inputmode="tel"')+inp('e-supplementSquare','Supplément Square par sauce ($)',M.supplementSquare??0,'inputmode="decimal"')+inp('e-lienSquare','Lien de paiement Square (facultatif)',M.lienSquare,'inputmode="url" placeholder="https://"')+'<h2>Sauces</h2>'+M.sauces.map((s,i)=>`<div class="ed">${inp(`s-${i}-nom`,'Sauce',s.nom)}${inp(`s-${i}-cash`,'Prix cash ($)',s.cash,'inputmode="decimal"')}<p class="hint" id="h-${i}" style="margin-top:6px"></p>${inp(`s-${i}-format`,'Format (facultatif)',s.format,'placeholder="Ex. : plat de 1 litre"')}${src(s)||idPhoto(s)?`<img src="${esc(src(s))}" data-img="${idPhoto(s)||''}" alt="Photo actuelle">`:'<p class="hint" style="margin-top:12px">Pas de photo : la page montre un dessin.</p>'}<label class="f">${src(s)||idPhoto(s)?'Changer la photo':'Ajouter une photo'}<input type="file" accept="image/*" id="s-${i}-photo"></label><label class="chk"><input type="checkbox" id="s-${i}-dispo" ${s.dispo===false?'':'checked'}>Disponible (visible pour les clients)</label><div class="row">${src(s)||idPhoto(s)?`<button type="button" class="light" data-nophoto="${i}">Retirer la photo</button>`:''}<button type="button" class="del" data-del="${i}">Retirer cette sauce</button></div></div>`).join('');hints()};
 const mark=()=>{sale=true;$('save').disabled=false;$('st').textContent='Changements non enregistrés'};
-const enter=async()=>{const f=await call('menu.json');M=JSON.parse(un64(f.content));sha=f.sha;M.jours=(M.jours||[]).filter(j=>j.date>=auj()).map(j=>({...j,sauces:j.sauces||[]}));put(key);$('login').hidden=true;$('ed').hidden=$('bar').hidden=false;form()};
-const login=t=>{$('login').hidden=false;$('le').textContent=t||''};
-$('lf').onsubmit=async e=>{e.preventDefault();key=$('key').value.trim();$('le').textContent='Vérification…';try{await enter();$('key').value=''}catch(x){login(why(x))}};
+const prendre=m=>{M=copie(m);rev=M.rev||0;M.jours=(M.jours||[]).filter(j=>j.date>=auj()).map(j=>({...j,sauces:j.sauces||[]}));neuf=new Map();form();
+for(const s of M.sauces){const id=idPhoto(s);if(id&&!vues.has(id))photo(id).then(v=>{if(!v)return;vues.set(id,v);const i=document.querySelector(`[data-img="${id}"]`);if(i)i.src=v})}};
+const login=(t,autre)=>{$('ed').hidden=$('bar').hidden=true;$('login').hidden=false;$('le').textContent=t;$('autre').hidden=!autre;$('entrer').hidden=!!autre};
+const equipe=async()=>{const l=await getDocs(collection(db,'admins'));$('gens').innerHTML=l.docs.map(d=>`<div class="ed" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><b style="overflow-wrap:anywhere">${esc(d.id)}</b><button type="button" class="del" data-qui="${esc(d.id)}">Retirer</button></div>`).join('')};
+$('af').onsubmit=async e=>{e.preventDefault();const m=$('qui').value.trim().toLowerCase();if(m.includes('/'))return;$('es').textContent='Un instant…';try{await setDoc(doc(db,'admins',m),{depuis:auj()});$('qui').value='';$('es').textContent=m+' peut maintenant modifier le site.';await equipe()}catch(x){$('es').textContent=why(x)}};
+$('gens').onclick=async e=>{const m=e.target.dataset.qui;if(!m)return;try{await deleteDoc(doc(db,'admins',m));$('es').textContent=m+' n’a plus accès.';await equipe()}catch(x){$('es').textContent=why(x)}};
+$('entrer').onclick=async()=>{$('le').textContent='Choisissez votre compte dans la fenêtre Google.';try{const g=new GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,g)}catch(x){login(x.code==='auth/popup-blocked'?'Le navigateur a bloqué la fenêtre Google. Autorisez-la, puis réessayez.':/closed|cancelled/.test(x.code||'')?'Entrez avec votre compte Google.':'La connexion n’a pas marché. Ouvrez cette page dans Chrome ou Safari, puis réessayez.')}};
+$('autre').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{arret?.();arret=null;if(!u)return login('Entrez avec votre compte Google.');
+const moi=(u.email||'').toLowerCase(),chef=moi===PROPRIO;try{
+if(!chef&&!(await getDoc(doc(db,'admins',moi))).exists())return login(moi+' n’a pas encore accès. Demandez à être ajouté, ou changez de compte.',true);
+arret=onSnapshot(menuRef,async d=>{if(enreg||d.metadata.hasPendingWrites)return;const m=d.exists()?d.data():await(await fetch('menu.json',{cache:'no-cache'})).json();if(sale){if((m.rev||0)!==rev)$('st').textContent=why(new Error('conflit'));return}
+prendre(m);$('login').hidden=true;$('ed').hidden=$('bar').hidden=false},x=>login(why(x),true));
+$('equipe').hidden=!chef;if(chef)await equipe()}catch(x){login(why(x),true)}});
 $('form').oninput=e=>{if(e.target.type==='file')return;const k=e.target.id.split('-'),v=e.target.value,num=()=>{const n=parseFloat(v.replace(',','.').replace(/[^\d.]/g,''));return isNaN(n)?null:Math.round(n*100)/100};
  if(k[0]==='j'){const j=M.jours[k[1]],s=M.sauces[k[3]];if(k[2]==='x')j.sauces=e.target.checked?[...new Set([...j.sauces,s.id])]:j.sauces.filter(x=>x!==s.id);else j[k[2]]=k[2]==='complet'?e.target.checked:v}
  else if(k[0]==='e')M[k[1]]=k[1]==='supplementSquare'?num()??0:v.trim();else{const s=M.sauces[k[1]];if(k[2]==='dispo')s.dispo=e.target.checked;else s[k[2]]=k[2]==='cash'?num():v}hints();mark()};
-$('form').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const s=M.sauces[e.target.id.split('-')[1]];try{const b=await createImageBitmap(f),z=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*z;c.height=b.height*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);neuf.set(s,c.toDataURL('image/jpeg',.8));form();mark()}catch{$('st').textContent='Cette image ne s’ouvre pas. Essayez une photo JPG ou PNG.'}};
+$('form').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const s=M.sauces[e.target.id.split('-')[1]];try{const b=await createImageBitmap(f),z=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*z;c.height=b.height*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);let u=c.toDataURL('image/jpeg',.8);for(let k=.6;u.length>7e5&&k>.1;k-=.2)u=c.toDataURL('image/jpeg',k);neuf.set(s,u);form();mark()}catch{$('st').textContent='Cette image ne s’ouvre pas. Essayez une photo JPG ou PNG.'}};
 $('form').onclick=e=>{const d=e.target.dataset;if(e.target.id==='jadd'){M.jours.push({date:'',sauces:[],note:'',complet:false});form();mark();$(`j-${M.jours.length-1}-date`).focus()}else if(d.jdel!==undefined){M.jours.splice(d.jdel,1);form();mark()}else if(d.del!==undefined){const x=M.sauces[d.del];neuf.delete(x);M.jours.forEach(j=>j.sauces=j.sauces.filter(y=>y!==x.id));M.sauces.splice(d.del,1);form();mark()}else if(d.nophoto!==undefined){const s=M.sauces[d.nophoto];neuf.delete(s);delete s.photo;form();mark()}};
 $('add').onclick=()=>{M.sauces.push({id:'s'+Date.now().toString(36),nom:'Nouvelle sauce',format:'',cash:null,dispo:true});form();mark();$(`s-${M.sauces.length-1}-nom`).select()};
-$('out').onclick=()=>{put('');sale=false;location.reload()};
+$('out').onclick=async()=>{sale=false;await signOut(auth);location.reload()};
 $('save').onclick=async()=>{const dd=M.jours.map(j=>j.date);if(dd.includes('')){$('st').textContent='Il manque une date à un jour.';return}if(new Set(dd).size<dd.length){$('st').textContent='La même date est là deux fois.';return}
-$('save').disabled=true;$('st').textContent='Enregistrement…';$('ed').inert=true;try{
- for(const s of M.sauces){const d=neuf.get(s);if(!d||s.envoi===d)continue;const n='photos/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.jpg';await call(n,{method:'PUT',body:JSON.stringify({message:'Photo : '+s.nom,content:d.split(',')[1]})});s.photo=n;Object.defineProperty(s,'envoi',{value:d,enumerable:false,configurable:true})}
- M.jours.sort((a,b)=>a.date<b.date?-1:1);const r=await call('menu.json',{method:'PUT',body:JSON.stringify({message:'Menu mis à jour',content:b64(JSON.stringify(M,null,2)+'\n'),sha})});sha=r.content.sha;sale=false;form();$('st').textContent='Enregistré. Les clients le voient en ouvrant la page.'}catch(x){$('save').disabled=false;$('st').textContent=why(x)}$('ed').inert=false};
+$('save').disabled=true;$('st').textContent='Enregistrement…';$('ed').inert=true;enreg=true;try{
+ M.jours.sort((a,b)=>a.date<b.date?-1:1);
+ for(const[s,d]of neuf){if(!M.sauces.includes(s))continue;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);await setDoc(doc(db,'photos',id),{d});vues.set(id,d);s.photo='db:'+id;neuf.delete(s)}
+ let avant=[];const envoi=copie(M);
+ await runTransaction(db,async t=>{const d=await t.get(menuRef),v=d.exists()?d.data():null;if((v?.rev||0)!==rev)throw new Error('conflit');avant=(v?.sauces||[]).map(idPhoto).filter(Boolean);envoi.rev=rev+1;t.set(menuRef,envoi)});
+ rev=M.rev=envoi.rev;sale=false;form();$('st').textContent='Enregistré. Les clients le voient déjà.';
+ const reste=new Set(M.sauces.map(idPhoto));for(const id of avant)if(!reste.has(id))deleteDoc(doc(db,'photos',id)).catch(()=>{});
+ }catch(x){$('save').disabled=false;$('st').textContent=why(x)}enreg=false;$('ed').inert=false};
 addEventListener('beforeunload',e=>{if(sale)e.preventDefault()});
-key=get();if(key)enter().catch(x=>login(why(x)));else login();
 }
 </script></body></html>

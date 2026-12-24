@@ -90,14 +90,15 @@ button,.go{font:600 17px/1.2 Gabarito,"Trebuchet MS",sans-serif;min-height:48px;
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=4;
+const V=5;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Sauces africaines maison',sauces:[]},q=[],sel=[],pay='cash',jour='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
 const auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const jours=()=>(Array.isArray(M.jours)?M.jours:[]).filter(j=>/^\d{4}-\d\d-\d\d$/.test(j.date||'')&&j.date>=auj()).sort((a,b)=>a.date<b.date?-1:1);
 const servi=(j,s)=>s.dispo!==false&&(!j||!j.sauces?.length||j.sauces.includes(s.id));
-const pic=s=>/^photos\/[\w-]+\.jpg$/.test(s.photo||'')?s.photo:'';
+const vues=new Map();
+const pic=s=>/^photos\/[\w-]+\.jpg$/.test(s.photo||'')?s.photo:vues.get(s.photo)||'';
 const ok=v=>typeof v==='number'&&v>=0;
 const sq=()=>M.sauces.forEach(s=>s.square=ok(s.cash)?Math.round((s.cash+(M.supplementSquare||0))*100)/100:null);
 const fm=v=>ok(v)?new Intl.NumberFormat('fr-CA',{style:'currency',currency:'CAD',minimumFractionDigits:v%1?2:0}).format(v):'À confirmer';
@@ -119,7 +120,7 @@ p=p==='square'?'square':'cash';const L=c.split('_').map(x=>/^([a-z0-9]+)-(\d{1,2
 $('c').innerHTML='<div id="list">'+L.map(([,id,n,u])=>{const i=M.sauces.findIndex(s=>s.id===id),s=M.sauces[i],v=u!==undefined?+u:s?.[p];n=+n;N+=n;if(ok(v))C+=Math.round(v*100)*n;else unk=true;
 return `<article>${!s?'':pic(s)?`<img src="${esc(pic(s))}" alt="">`:bowl(i)}<h2>${s?esc(s.nom):'Sauce retirée du menu'}</h2><p class="nb">${ok(v)?`${n} x ${fm(v)} = ${fm(Math.round(v*100)*n/100)}`:`Quantité : ${n}, prix à confirmer`}</p></article>`}).join('')+'</div>';
 $('n').textContent=`${N} article${N>1?'s':''}`;$('tot').textContent='Total : '+(unk?'à confirmer':fm(C/100));
-const b=document.createElement('strong');b.className='mode';b.textContent=p==='cash'?'Paiement cash':'Paiement Square';$('go').replaceWith(b)};
+const b=document.createElement('strong');b.className='mode';b.textContent=p==='cash'?'Paiement cash':'Paiement Square';($('go')||document.querySelector('.mode')).replaceWith(b)};
 const sum=()=>{let n=0,c=0,unk=false,L=[];
  M.sauces.forEach((s,i)=>{if(!$('q'+i))return;$('q'+i).textContent=q[i];if(!q[i])return;const p=s[pay];n+=q[i];if(ok(p))c+=Math.round(p*100)*q[i];else unk=true;L.push(`• ${q[i]} x ${s.nom} : ${ok(p)?fm(Math.round(p*100)*q[i]/100):'prix à confirmer'}`)});
  const T=unk?'À confirmer':fm(c/100),P=pay==='cash'?'cash':'Square';
@@ -135,12 +136,22 @@ $('jl').onclick=e=>{const b=e.target.closest('[data-j]');if(b){jour=b.dataset.j;
 $('opts').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;const i=+o.dataset.o;if(!sel.includes(i)){sel.unshift(i);q[i]=1}else q[i]=Math.min(99,q[i]+1);$('pick').open=false;list();$('ps').focus({preventScroll:true})};
 document.querySelectorAll('[name=p]').forEach(r=>r.onchange=()=>{pay=r.value;list()});
 $('nom').oninput=$('msg').oninput=sum;
-// Le dépôt donne les changements tout de suite ; le site publié sert de secours.
-const lire=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw 0;return r.json()};
-const charge=async()=>{const vif=lire('https://api.github.com/repos/flashcoiff/sauces/contents/menu.json',{cache:'no-cache',headers:{Accept:'application/vnd.github.raw+json'},signal:AbortSignal.timeout?.(2500)}).then(m=>Array.isArray(m.sauces)?m:null).catch(()=>null);
-const site=await lire('menu.json',{cache:'no-cache'}).catch(()=>null),m=await vif||site;if(!m)throw 0;return[m,site||m]};
-document.addEventListener('error',e=>{const i=e.target,p=i.getAttribute?.('src');if(i.tagName==='IMG'&&/^photos\/[\w-]+\.jpg$/.test(p||''))i.src='https://raw.githubusercontent.com/flashcoiff/sauces/main/'+p},true);
-document.addEventListener('visibilitychange',async()=>{if(document.hidden||sel.length)return;try{const[m,site]=await charge();if(neuf(site)||sel.length||new URLSearchParams(location.search).has('c'))return;M=m;q=M.sauces.map(()=>0);sq();list()}catch{}});
-(async()=>{try{const[m,site]=await charge();if(neuf(site))return;M=m;q=M.sauces.map(()=>0);sq();const u=new URLSearchParams(location.search),c=u.get('c');c?recap(c,u.get('p'),u.get('j')):list()}catch{$('t').textContent=M.titre;$('err').hidden=false;$('err').textContent='Le menu ne s’affiche pas. Vérifiez votre connexion, puis rechargez la page.'}})();
+const adresse=new URLSearchParams(location.search);
+const montre=()=>{const c=adresse.get('c');c?recap(c,adresse.get('p'),adresse.get('j')):list()};
+// Nouveau menu reçu : le client garde ce qu'il a déjà choisi.
+const recois=m=>{if(!Array.isArray(m?.sauces))return;const avant=sel.map(i=>[M.sauces[i].id,q[i]]);M=m;sq();q=M.sauces.map(()=>0);sel=[];
+for(const[id,n]of avant){const i=M.sauces.findIndex(s=>s.id===id);if(i>=0){sel.push(i);q[i]=n}}
+$('err').hidden=true;montre()};
+const lire=async()=>{const r=await fetch('menu.json',{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};
+let direct=false;
+const enDirect=import('./base.js').then(B=>new Promise(fini=>B.onSnapshot(B.menuRef,d=>{
+ if(d.exists()){direct=true;const m=d.data();recois(m);
+  for(const x of m.sauces||[]){const id=/^db:([\w-]+)$/.exec(x.photo||'')?.[1];if(id&&!vues.has(x.photo))B.photo(id).then(v=>{if(v){vues.set(x.photo,v);montre()}})}}
+ fini()},fini))).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!sel.length)lire().then(neuf).catch(()=>{})});
+(async()=>{let site;try{site=await lire();if(neuf(site))return}catch{}
+await Promise.race([enDirect,new Promise(f=>setTimeout(f,4000))]);
+if(direct)return;
+if(site)recois(site);else{$('err').hidden=false;$('err').textContent='Le menu ne s’affiche pas. Vérifiez votre connexion, puis rechargez la page.'}})();
 }
 </script></body></html>
