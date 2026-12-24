@@ -9,7 +9,7 @@
 <meta property="og:url" content="https://flashcoiff.github.io/sauces/">
 <meta property="og:image" content="https://flashcoiff.github.io/sauces/apercu.png?v=7">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Tinos:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1f14);--ink:light-dark(#14291b,#f1f7ec);--soft:light-dark(#4c6152,#b3c6b5);--card:light-dark(#eaf3dc,#183322);--line:light-dark(#7d9482,#6f8a76);--top:#17502d;--hot:#d8401b;--wa:#0b7a3e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -65,12 +65,13 @@ header{background:#060504;text-align:center;padding-top:16px}#logo{display:block
 .bar{position:fixed;inset:auto 0 0;background:var(--top);color:#fff;padding:12px 16px}
 .bar>div{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .bar span{white-space:nowrap}.go{flex:0 1 auto}article img{width:100%;height:200px;object-fit:cover;border-radius:14px;display:block}.ed img{width:120px;height:90px;object-fit:cover;border-radius:10px;display:block;margin-top:8px}.bar b{display:block;font-size:28px;line-height:1.1}.bar span{font-size:16px}
-.go{background:#fff;color:#0d4a28;text-decoration:none;display:flex;align-items:center;text-align:center;font-size:18px;font-weight:800}
+.go{background:#fff;color:var(--top);text-decoration:none;display:flex;align-items:center;text-align:center;font-size:18px;font-weight:800}
 .go[aria-disabled=true]{opacity:.6}
 .ed{background:var(--card);border-radius:18px;padding:14px;margin-top:14px}
 .chk{display:flex;gap:10px;align-items:center;margin:14px 0;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.del{background:#a52a12}
 #g{padding-top:92px}#g h2{font-size:28px}#out{min-height:180px;font:14px/1.4 monospace}
+h1,h2,h3,.dates b,.mode{font-family:Lobster,"Times New Roman",Tinos,serif;font-weight:400;letter-spacing:.01em}h2,.pick h2{font-size:27px}h3{font-size:25px}.dates b{font-size:23px}.dates b i{font-family:"Times New Roman",Tinos,serif;font-weight:700}
 </style></head><body>
 <header><img id="logo" src="logo.jpg" width="640" height="640" alt="Maff Food House, le goût qui rassemble"><h1 id="t" class="cache">Maff Food House</h1><p id="sub">Choisissez vos sauces, puis envoyez la commande sur WhatsApp.</p></header>
 <main id="c">
@@ -94,7 +95,7 @@ header{background:#060504;text-align:center;padding-top:16px}#logo{display:block
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=8;
+const V=9;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
