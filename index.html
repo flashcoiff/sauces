@@ -118,7 +118,7 @@ html,body,body *{touch-action:manipulation}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=21;
+const V=22;
 const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='',ouvert='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
@@ -140,7 +140,7 @@ const list=()=>{$('t').textContent=titre();$('t').classList.toggle('cache',titre
 if(!libre.some(j=>j.date===jour))jour='';const D=libre.find(j=>j.date===jour),plein=J.length&&!libre.length;
 const attend=J.length&&!jour;
 const on=attend?M.sauces.map((s,i)=>i).filter(i=>libre.some(j=>servi(j,M.sauces[i]))):M.sauces.map((s,i)=>i).filter(i=>servi(D,M.sauces[i]));sel=sel.filter(i=>on.includes(i));q=q.map((v,i)=>sel.includes(i)?v:0);
-$('dates').hidden=!J.length;$('jh').textContent=plein?'Toutes les dates sont complètes pour le moment.':'Cochez le jour où vous voulez vos plats.';if(jour)$('je').hidden=true;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom),o=ouvert===j.date;return `<div class="jour${j.date===jour?' pris':''}${j.complet?' plein':''}"><div class="ligne"><label class="case"><input type="checkbox" data-cj="${j.date}" ${j.date===jour?'checked':''} ${j.complet?'disabled':''}><span class="cache">Choisir le ${esc(jourLong(j.date).toLowerCase())}</span></label><button type="button" data-j="${j.date}" aria-expanded="${o}"><b>${esc(jourLong(j.date))}${!j.complet&&Date.now()-j.ajoute<2592e5?'<em>Nouveau</em>':''}</b>${j.complet?'<i>Complet</i>':'<i class="voir">(voir sauces)</i>'}</button></div>${o?`<div class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${j.note?`<p class="note-j">${esc(j.note)}</p>`:''}`:''}</div>`}).join('');
+$('dates').hidden=false;$('jh').textContent=!J.length?(M.rev===undefined?'Les jours ne s’affichent pas en ce moment. Demandez-les sur WhatsApp.':'Aucun jour pour le moment.'):plein?'Toutes les dates sont complètes pour le moment.':'Cochez le jour où vous voulez vos plats.';if(jour||!J.length)$('je').hidden=true;$('jl').innerHTML=J.map(j=>{const n=M.sauces.filter(s=>servi(j,s)).map(s=>s.nom),o=ouvert===j.date;return `<div class="jour${j.date===jour?' pris':''}${j.complet?' plein':''}"><div class="ligne"><label class="case"><input type="checkbox" data-cj="${j.date}" ${j.date===jour?'checked':''} ${j.complet?'disabled':''}><span class="cache">Choisir le ${esc(jourLong(j.date).toLowerCase())}</span></label><button type="button" data-j="${j.date}" aria-expanded="${o}"><b>${esc(jourLong(j.date))}${!j.complet&&Date.now()-j.ajoute<2592e5?'<em>Nouveau</em>':''}</b>${j.complet?'<i>Complet</i>':'<i class="voir">(voir sauces)</i>'}</button></div>${o?`<div class="puces">${n.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${j.note?`<p class="note-j">${esc(j.note)}</p>`:''}`:''}</div>`}).join('');
 $('pick').parentNode.hidden=plein;
 $('ps').textContent=sel.length?M.sauces.map((s,i)=>sel.includes(i)?q[i]+' x '+s.nom:'').filter(Boolean).join(', '):'Appuyez pour voir les sauces';
 $('opts').innerHTML=on.map(i=>{const s=M.sauces[i],c=sel.includes(i);return `<div class="plat${c?' pris':''}" id="p${i}"><label>${pic(s)?`<img src="${esc(pic(s))}" alt="">`:bowl(i)}<span><b>${esc(s.nom)}</b>${s.format?`<span>${esc(s.format)}</span>`:''}<span>${fm(s.cash)} cash, ${fm(s.square)} Square</span></span><input type="checkbox" id="o${i}" data-o="${i}" ${c?'checked':''}></label>${c?`<div class="qty"><span>Quantité</span><button type="button" id="m${i}" data-i="${i}" data-d="-1" aria-label="Enlever ${esc(s.nom)}">−</button><output id="q${i}" aria-live="polite">${q[i]}</output><button type="button" class="plus" id="a${i}" data-i="${i}" data-d="1" aria-label="Ajouter ${esc(s.nom)}">+</button></div>`:''}</div>`}).join('');sum()};
@@ -178,6 +178,8 @@ const cle=JSON.stringify(d);if(cle===derniere)return;derniere=cle;
 const id=Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(36)).join('');
 fetch('https://firestore.googleapis.com/v1/'+BASE+':commit?key=AIzaSyD-lkyrFsxhLbbXULhW3uSD7yuu2sAWIwk',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({writes:[{update:{name:BASE+'/commandes/'+id,fields:val(d).mapValue.fields},updateTransforms:[{fieldPath:'cree',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})}).then(x=>{if(!x.ok)derniere=''}).catch(()=>{derniere=''})};
 const adresse=new URLSearchParams(location.search);
+// Une page restée ouverte retire les dates passées quand on y revient.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&M&&!adresse.get('c'))list()});
 const montre=()=>{const c=adresse.get('c');c?recap(c,adresse.get('p'),adresse.get('j')):list()};
 // Nouveau menu reçu : le client garde ce qu'il a déjà choisi.
 const recois=m=>{if(!Array.isArray(m?.sauces))return;const avant=sel.map(i=>[M.sauces[i].id,q[i]]);M=m;sq();q=M.sauces.map(()=>0);sel=[];
