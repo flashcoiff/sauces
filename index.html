@@ -96,10 +96,12 @@ html,body,body *{touch-action:manipulation}
 .lg img,.lg svg,.lg i{width:96px;height:76px;object-fit:cover;border-radius:10px;display:block;margin:0}.lg i{background:var(--line)}.lg b{font-size:20px;line-height:1.2}.lg .nb{font-size:19px;margin:4px 0 0}
 .qui{margin:0 0 26px;font-size:18px;color:var(--soft)}.qui b{display:block;font-size:26px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
 .mot{margin-top:14px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.mot p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.fait{padding-bottom:16px;border:2px solid var(--hot);outline:0}.fait p{margin:4px 0 12px}.fait a{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:2px solid var(--hot);border-radius:12px;color:var(--ink);font-weight:700;text-decoration:none}
 </style></head><body>
 <header><div id="haut"><picture><source media="(min-width:481px)" srcset="banniere.jpg?v=17" width="2400" height="620"><img id="logo" src="banniere-tel.jpg?v=18" width="1240" height="620" alt="Maff Food House, le goût qui rassemble"></picture></div><h1 id="t" class="cache">Maff Food House</h1><p id="sub">Choisissez vos sauces, puis envoyez la commande sur WhatsApp.</p></header>
 <main id="c">
  <p class="note" id="err" hidden></p>
+ <div class="pick fait" id="fait" role="status" tabindex="-1" hidden><h2>Votre commande est prête</h2><p>Dans WhatsApp, appuyez sur le bouton d’envoi pour qu’elle parte.</p><a id="rouvre" target="_blank" rel="noopener">Rouvrir WhatsApp</a></div>
  <div class="pick dates" id="dates" hidden><h2>Prochains jours de préparation</h2><p class="hint" id="jh"></p><div id="jl"></div><p id="je" role="alert" class="alerte" hidden></p></div>
  <div class="pick dates" id="rapide" hidden><h2>Demande de sauce rapide</h2><p class="hint" style="margin-bottom:0">Vous pouvez quand même demander vos sauces. On vous répond sur WhatsApp pour dire si c’est possible et quand.</p></div>
  <div class="pick"><h2 id="pl">Sélectionnez vos sauces</h2><details id="pick"><summary id="ps"></summary><div id="opts"></div></details></div>
@@ -119,7 +121,7 @@ html,body,body *{touch-action:manipulation}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=25;
+const V=26;
 // Mise à jour automatique : le lien ne change jamais. Si le site a une version plus récente, la page se recharge et le panier est gardé.
 const dejaV=new URLSearchParams(location.search).get('v');
 const neuf=m=>{if(!(m.version>V)||dejaV===String(m.version))return false;
@@ -170,9 +172,9 @@ const sum=()=>{let n=0,c=0,unk=false,L=[];
  if(!n){a.removeAttribute('href');return}
  const nom=$('nom').value.trim(),m=$('msg').value.trim();
  a.href='https://wa.me/'+tel()+'?text='+encodeURIComponent([jour?`Bonjour ! Je voudrais commander pour le ${jourLong(jour).toLowerCase()} :`:'Bonjour ! Je voudrais faire une demande de sauce rapide :',...L,'',`Total : ${T}`,`Paiement : ${P}`,'',location.origin+location.pathname.replace(/[^/]*$/,'')+'?c='+M.sauces.map((s,i)=>q[i]&&s.id?s.id+'-'+q[i]+(ok(s[pay])?'-'+s[pay]:''):'').filter(Boolean).join('_')+'&p='+pay+(jour?'&j='+jour:'')+(nom||m?'#'+coder([nom,m]):''),pay==='square'&&link?link:null,nom?`Nom : ${nom}`:null,m?`Message : ${m}`:null].filter(x=>x!==null).join('\n'))};
-$('jl').onchange=e=>{const d=e.target.dataset.cj;if(!d)return;const avant=sel.map(i=>M.sauces[i].nom);jour=e.target.checked?d:'';list();const reste=sel.map(i=>M.sauces[i].nom),perdu=avant.filter(x=>!reste.includes(x));if(perdu.length){$('je').hidden=false;$('je').textContent='Pas préparé ce jour-là, donc retiré de la commande : '+perdu.join(', ')+'.'}document.querySelector(`[data-cj="${d}"]`)?.focus({preventScroll:true})};
+$('jl').onchange=e=>{$('fait').hidden=true;const d=e.target.dataset.cj;if(!d)return;const avant=sel.map(i=>M.sauces[i].nom);jour=e.target.checked?d:'';list();const reste=sel.map(i=>M.sauces[i].nom),perdu=avant.filter(x=>!reste.includes(x));if(perdu.length){$('je').hidden=false;$('je').textContent='Pas préparé ce jour-là, donc retiré de la commande : '+perdu.join(', ')+'.'}document.querySelector(`[data-cj="${d}"]`)?.focus({preventScroll:true})};
 $('jl').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const d=b.dataset.j;ouvert=ouvert===d?'':d;list();document.querySelector(`[data-j="${d}"]`)?.focus({preventScroll:true})};
-$('opts').onchange=e=>{const i=+e.target.dataset.o;if(e.target.checked){sel.push(i);q[i]=1}else{sel=sel.filter(x=>x!==i);q[i]=0}list();$('o'+i)?.focus({preventScroll:true})};
+$('opts').onchange=e=>{$('fait').hidden=true;const i=+e.target.dataset.o;if(e.target.checked){sel.push(i);q[i]=1}else{sel=sel.filter(x=>x!==i);q[i]=0}list();$('o'+i)?.focus({preventScroll:true})};
 $('opts').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=+b.dataset.i;q[i]=Math.max(0,Math.min(99,q[i]+ +b.dataset.d));if(!q[i]){sel=sel.filter(x=>x!==i);list();$('o'+i)?.focus({preventScroll:true})}else{sum();$('ps').textContent=M.sauces.map((s,i)=>sel.includes(i)?q[i]+' x '+s.nom:'').filter(Boolean).join(', ')}};
 document.querySelectorAll('[name=p]').forEach(r=>r.onchange=()=>{pay=r.value;list()});
 $('nom').oninput=$('msg').oninput=()=>{if($('nom').value.trim())$('ne').hidden=true;sum()};
@@ -181,6 +183,8 @@ const BASE='projects/sauces-1388e/databases/(default)/documents';let derniere=''
 const val=v=>v===null?{nullValue:null}:typeof v==='number'?{doubleValue:v}:typeof v==='string'?{stringValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(val)}}:{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,val(x)]))}};
 $('go').onclick=e=>{if(!sel.length)return;if(jours().length&&!jour){e.preventDefault();$('je').hidden=false;$('je').textContent='Cochez votre jour pour envoyer la commande.';$('dates').scrollIntoView({behavior:'smooth',block:'center'});return}const nom=$('nom').value.trim();if(!nom){e.preventDefault();$('ne').hidden=false;$('nom').focus();return}
 const plats=sel.map(i=>({id:M.sauces[i].id||'',nom:M.sauces[i].nom,n:q[i],prix:ok(M.sauces[i][pay])?M.sauces[i][pay]:null})),d={etat:'nouvelle',jour,nom,msg:$('msg').value.trim(),paie:pay,total:plats.some(p=>p.prix===null)?null:plats.reduce((t,p)=>t+Math.round(p.prix*100)*p.n,0)/100,plats};
+// Une fois WhatsApp ouvert, la page repart à zéro. Le bouton « Rouvrir WhatsApp » garde la commande préparée.
+const lien=$('go').href;setTimeout(()=>{sel=[];q=M.sauces.map(()=>0);jour='';ouvert='';pay='cash';derniere='';$('nom').value=$('msg').value='';$('ne').hidden=$('je').hidden=true;$('pick').open=false;list();$('rouvre').href=lien;$('fait').hidden=false;scrollTo(0,0);$('fait').focus({preventScroll:true})},400);
 const cle=JSON.stringify(d);if(cle===derniere)return;derniere=cle;
 const id=Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(36)).join('');
 fetch('https://firestore.googleapis.com/v1/'+BASE+':commit?key=AIzaSyD-lkyrFsxhLbbXULhW3uSD7yuu2sAWIwk',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({writes:[{update:{name:BASE+'/commandes/'+id,fields:val(d).mapValue.fields},updateTransforms:[{fieldPath:'cree',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})}).then(x=>{if(!x.ok)derniere=''}).catch(()=>{derniere=''})};

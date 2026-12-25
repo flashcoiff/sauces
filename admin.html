@@ -164,7 +164,7 @@ $('save').disabled=true;$('st').textContent='Enregistrement…';$('ed').inert=tr
  const reste=new Set(M.sauces.map(idPhoto));for(const id of avant)if(!reste.has(id))deleteDoc(doc(db,'photos',id)).catch(()=>{});
  }catch(x){$('save').disabled=false;$('st').textContent=why(x)}enreg=false;$('ed').inert=false};
 // Mise à jour automatique, sauf si des changements ne sont pas enregistrés.
-const V=25,dejaV=new URLSearchParams(location.search).get('v');if(dejaV)history.replaceState(null,'',location.pathname);
+const V=26,dejaV=new URLSearchParams(location.search).get('v');if(dejaV)history.replaceState(null,'',location.pathname);
 const aJour=async()=>{try{const m=await(await fetch('menu.json',{cache:'no-cache'})).json();if(m.version>V&&dejaV!==String(m.version)&&!sale&&!enreg&&!document.activeElement?.matches('input,textarea'))location.replace(location.pathname+'?v='+m.version)}catch{}};
 aJour();document.addEventListener('visibilitychange',()=>{if(!document.hidden)aJour()});
 addEventListener('beforeunload',e=>{if(sale)e.preventDefault()});
