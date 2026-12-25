@@ -119,8 +119,12 @@ html,body,body *{touch-action:manipulation}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const V=24;
-const neuf=m=>{const u=new URL(location);if(!(m.version>V)||u.searchParams.get('v')===String(m.version))return false;u.searchParams.set('v',m.version);location.replace(u);return true};
+const V=25;
+// Mise à jour automatique : le lien ne change jamais. Si le site a une version plus récente, la page se recharge et le panier est gardé.
+const dejaV=new URLSearchParams(location.search).get('v');
+const neuf=m=>{if(!(m.version>V)||dejaV===String(m.version))return false;
+try{if(sel.length||$('nom').value||$('msg').value)sessionStorage.setItem('panier',JSON.stringify({p:sel.map(i=>[M.sauces[i].id,q[i]]),nom:$('nom').value,msg:$('msg').value,pay,jour,derniere,t:Date.now()}))}catch{if(sel.length)return false}
+const u=new URL(location);u.searchParams.set('v',m.version);location.replace(u);return true};
 let M={titre:'Maff Food House',sauces:[]},q=[],sel=[],pay='cash',jour='',ouvert='';
 const jourLong=d=>{const[y,m,j]=d.split('-').map(Number);const t=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long'}).format(new Date(y,m-1,j));return t[0].toUpperCase()+t.slice(1)};
 const auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -183,9 +187,12 @@ fetch('https://firestore.googleapis.com/v1/'+BASE+':commit?key=AIzaSyD-lkyrFsxhL
 const adresse=new URLSearchParams(location.search);
 // Une page restée ouverte retire les dates passées quand on y revient.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&M&&!adresse.get('c'))list()});
+if(dejaV){const u=new URL(location);u.searchParams.delete('v');history.replaceState(null,'',u)}
+let repris=null;try{repris=JSON.parse(sessionStorage.getItem('panier'));sessionStorage.removeItem('panier');if(!repris||!Array.isArray(repris.p)||!(Date.now()-repris.t<6e4))repris=null}catch{}
+if(repris){$('nom').value=repris.nom||'';$('msg').value=repris.msg||'';pay=repris.pay==='square'?'square':'cash';jour=repris.jour||'';derniere=repris.derniere||''}
 const montre=()=>{const c=adresse.get('c');c?recap(c,adresse.get('p'),adresse.get('j')):list()};
 // Nouveau menu reçu : le client garde ce qu'il a déjà choisi.
-const recois=m=>{if(!Array.isArray(m?.sauces))return;const avant=sel.map(i=>[M.sauces[i].id,q[i]]);M=m;sq();q=M.sauces.map(()=>0);sel=[];
+const recois=m=>{if(!Array.isArray(m?.sauces))return;const avant=repris?repris.p:sel.map(i=>[M.sauces[i].id,q[i]]);repris=null;M=m;sq();q=M.sauces.map(()=>0);sel=[];
 for(const[id,n]of avant){const i=M.sauces.findIndex(s=>s.id===id);if(i>=0){sel.push(i);q[i]=n}}
 $('err').hidden=true;montre()};
 const lire=async()=>{const r=await fetch('menu.json',{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};
@@ -194,8 +201,9 @@ const enDirect=import('./base.js').then(B=>new Promise(fini=>B.onSnapshot(B.menu
  if(d.exists()){direct=true;const m=d.data();recois(m);
   for(const x of m.sauces||[]){const id=/^db:([\w-]+)$/.exec(x.photo||'')?.[1];if(id&&!vues.has(x.photo))B.photo(id).then(v=>{if(v){vues.set(x.photo,v);montre()}})}}
  fini()},fini))).catch(()=>{});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!sel.length)lire().then(neuf).catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lire().then(neuf).catch(()=>{})});
 (async()=>{let site;try{site=await lire();if(neuf(site))return}catch{}
+addEventListener('pageshow',e=>{if(e.persisted)lire().then(neuf).catch(()=>{})});
 await Promise.race([enDirect,new Promise(f=>setTimeout(f,4000))]);
 if(direct)return;
 if(site)recois(site);else{$('err').hidden=false;$('err').textContent='Le menu ne s’affiche pas. Vérifiez votre connexion, puis rechargez la page.'}})();
